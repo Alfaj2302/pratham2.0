@@ -8,18 +8,19 @@ const FALLBACK_IMAGE = '/images/image_ver.png';
 const MAX_BYTES = 10 * 1024 * 1024;
 const TIMEOUT_MS = 8000;
 
-// Suffix allowlist, so this cannot be used as an open proxy to arbitrary hosts.
-const ALLOWED_HOST_SUFFIXES = [
-  '.prathamdigital.org',
-  '.prathamopenschool.org',
-  '.amazonaws.com',
-];
+// Exact hosts only. A wildcard such as `.amazonaws.com` would let any S3 bucket
+// on the internet be relayed through this route.
+const ALLOWED_HOSTS = new Set([
+  // Knowlg content buckets (QA, production) and the CDN in front of them.
+  'knowlg-public.s3-ap-south-1.amazonaws.com',
+  'prod-knowlg-inquiry-cluster.s3-ap-south-1.amazonaws.com',
+  'cdn-qa.prathamdigital.org',
+  'cdn.prathamdigital.org',
+  'program-image-dev.s3.ap-south-1.amazonaws.com',
+]);
 
 const isAllowed = (url: URL) =>
-  (url.protocol === 'https:' || url.protocol === 'http:') &&
-  ALLOWED_HOST_SUFFIXES.some((suffix) =>
-    url.hostname.toLowerCase().endsWith(suffix)
-  );
+  url.protocol === 'https:' && ALLOWED_HOSTS.has(url.hostname.toLowerCase());
 
 export async function GET(request: NextRequest) {
   const fallback = new URL(FALLBACK_IMAGE, request.nextUrl.origin);
@@ -35,9 +36,11 @@ export async function GET(request: NextRequest) {
   if (!isAllowed(target)) return NextResponse.redirect(fallback);
 
   try {
+    // `manual` so an allowed host cannot redirect us to an internal address.
     const upstream = await fetch(target.toString(), {
       headers: { 'Accept-Encoding': 'identity', Accept: 'image/*' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
+      redirect: 'manual',
       cache: 'no-store',
     });
 

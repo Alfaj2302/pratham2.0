@@ -18,7 +18,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        // og:image is served from /api/og-image, so it must stay crawlable;
+        // the more specific Allow wins over the broader Disallow.
+        allow: ['/', '/api/og-image'],
         disallow: ['/api/'],
       },
     ],
