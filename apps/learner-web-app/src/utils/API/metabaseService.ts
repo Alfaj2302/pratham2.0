@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
-import { absoluteUrl, siteFromHeaders, SITE_URL } from '../seo';
+import {
+  absoluteUrl,
+  previewImageUrl,
+  siteFromHeaders,
+  SITE_URL,
+} from '../seo';
 import { buildSeoDescription, buildSeoTitle } from '../seoMeta';
 import { fetchContent, hierarchyAPI } from './contentService';
 
@@ -81,12 +86,9 @@ export async function getMetadata(
   const origin = siteFromHeaders(headers())?.origin ?? SITE_URL;
   const canonical = absoluteUrl(canonicalPath, origin);
 
-  // og:image must be absolute; an already-absolute CDN URL passes through.
+  // og:image must be absolute, and remote thumbnails go through our own domain.
   const image = product?.posterImage || product?.appIcon;
-  const ogImage =
-    image && /^https?:\/\//i.test(image)
-      ? image
-      : absoluteUrl(image || '/images/image_ver.png', origin);
+  const ogImage = previewImageUrl(image || '/images/image_ver.png', origin);
 
   return {
     title,
