@@ -123,5 +123,21 @@ export const siteFromHeaders = (headers: HeaderBag): SiteConfig | null =>
 export const absoluteUrl = (path = '/', origin = SITES[0].origin) =>
   `${origin}${path.startsWith('/') ? path : `/${path}`}`;
 
+/**
+ * og:image URL for a content thumbnail. Remote images are routed through
+ * /api/og-image because they are stored with an invalid `Content-Encoding`
+ * that strict preview crawlers (Slack) refuse to decode.
+ */
+export const previewImageUrl = (image: string, origin = SITES[0].origin) => {
+  if (!/^https?:\/\//i.test(image)) return absoluteUrl(image, origin);
+  try {
+    // Already on our own origin, so it is served with correct headers.
+    if (new URL(image).origin === origin) return image;
+  } catch {
+    return absoluteUrl('/images/image_ver.png', origin);
+  }
+  return `${origin}/api/og-image?u=${encodeURIComponent(image)}`;
+};
+
 /** POS origin. Kept for callers that run outside a request and cannot read the host. */
 export const SITE_URL = SITES[0].origin;
