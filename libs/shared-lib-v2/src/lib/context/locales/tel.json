@@ -105,9 +105,9 @@
     "NO_SCHOOLING": "పాఠశాల విద్య లేదు"
   },
   "COMMON": {
-    "SUBMIT_REGISTRATION":"నమోదు సమర్పించండి",
-    "SUBMIT_POC_REQUEST":"POC అభ్యర్థన సమర్పించండి",
-    "REGISTER_ORGANISATION":"సంస్థను నమోదు చేయండి",
+    "SUBMIT_REGISTRATION": "నమోదు సమర్పించండి",
+    "SUBMIT_POC_REQUEST": "POC అభ్యర్థన సమర్పించండి",
+    "REGISTER_ORGANISATION": "సంస్థను నమోదు చేయండి",
     "L1_COURSES": "ఎల్1 కోర్సులు",
     "EXPLORE": "అన్వేషించు",
     "SURVEYS": "సర్వేలు",
@@ -126,6 +126,7 @@
     "SURE_LOGOUT": "మీరు నిజంగా లాగౌట్ చేయాలనుకుంటున్నారా?",
     "LOGOUT": "లాగౌట్",
     "LOADING": "లోడ్ అవుతోంది..",
+    "SUPPORT_DESK_UNAVAILABLE": "మేము సపోర్ట్ డెస్క్‌ను తెరవలేకపోయాము. దయచేసి మళ్లీ సైన్ ఇన్ చేసి మళ్లీ ప్రయత్నించండి.",
     "FAQS": "తరచుగా అడిగే ప్రశ్నలు",
     "SHOW_MORE": "మరిన్ని చూపించు ▼",
     "SHOW_LESS": "తక్కువ చూపించు ▲",
@@ -1259,11 +1260,14 @@
     "Camp to Club": "క్యాంప్ టు క్లబ్",
     "camp_to_club_discription": "క్యాంప్ టు క్లబ్",
     "Pathways": "పాత్‌వేస్",
-    "second_chance_program_pathways_discription": "మీ 12వ తరగతి విద్యను పూర్తి చేయడానికి రెండవ అవకాశం పొందండి"
+    "second_chance_program_pathways_discription": "మీ ఇంటర్మీడియట్ విద్యను పూర్తి చేయడానికి అభ్యాస వనరులు మరియు సహాయం పొందండి"
   },
   "FROM_WHICH_BOARD_DID_YOU_PASS_CLASS_10": "మీరు 10వ తరగతి ఏ బోర్డు నుండి ఉత్తీర్ణులయ్యారు?",
   "FROM_WHICH_BOARD_DID_YOU_PASS_CLASS_10_OTHER": "ఇతరం అయితే, మీరు 10వ తరగతి ఉత్తీర్ణులైన బోర్డు పేరును తెలియజేయండి",
   "What_DIVISION_/_PERCENTAGE_DID_YOU_GET_IN_CLASS_10": "10వ తరగతిలో మీకు ఏ డివిజన్ / ఎంత శాతం వచ్చింది?",
   "HAVE_YOU_STUDIED_IN_PRATHAM'S_SECOND_CHANCE_PROGRAM": "మీరు ప్రథమ్ యొక్క సెకండ్ ఛాన్స్ ప్రోగ్రామ్‌లో చదివారా?",
-  "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "మీరు 10వ తరగతి ఏ సంవత్సరంలో ఉత్తీర్ణులయ్యారు?"
+  "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "మీరు 10వ తరగతి ఏ సంవత్సరంలో ఉత్తీర్ణులయ్యారు?",
+  "DASHBOARD": {
+    "ATTENDANCE_SYNC_INFO": "ఆన్‌లైన్ (Zoom) సెషన్ హాజరు అర్ధరాత్రి తర్వాత ఆటోమేటిక్‌గా సింక్ అవుతుంది. ప్రత్యక్ష (ఇన్-పర్సన్) సెషన్ హాజరు మీరు మార్క్ చేసిన వెంటనే కనిపిస్తుంది."
+  }
 }
