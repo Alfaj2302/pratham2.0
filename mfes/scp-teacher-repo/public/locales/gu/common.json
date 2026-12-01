@@ -590,7 +590,8 @@
     "VIEW_DETAILS": "વિગતો જુઓ",
     "ONE_TIME_SESSION": "એક વખતનું સત્ર",
     "PASSCODE": "પાસકોડ: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "બેચો અને સેન્ટર્સ"
+    "BATCHES_AND_CENTERS_LIST": "બેચો અને સેન્ટર્સ",
+    "SESSION_NUMBER": "સત્ર {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "સેન્ટર એ સફળતાપૂર્વક વિનંતી કરી",

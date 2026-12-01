@@ -590,7 +590,8 @@
     "VIEW_DETAILS": "ବିବରଣୀ ଦେଖନ୍ତୁ",
     "ONE_TIME_SESSION": "ଏକକାଳୀନ ସେସନ୍",
     "PASSCODE": "ପାସକୋଡ୍: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "ବ୍ୟାଚ ଓ ସେଣ୍ଟର"
+    "BATCHES_AND_CENTERS_LIST": "ବ୍ୟାଚ ଓ ସେଣ୍ଟର",
+    "SESSION_NUMBER": "ସେସନ୍ {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "କେନ୍ଦ୍ର ଅନୁରୋଧ ସଫଳତାର ସହିତ",

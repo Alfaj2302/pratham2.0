@@ -590,7 +590,8 @@
     "VIEW_DETAILS": "تفصیلات دیکھیں",
     "ONE_TIME_SESSION": "ایک بار کا سیشن",
     "PASSCODE": "پاس کوڈ: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "بیچز اور سنٹرز"
+    "BATCHES_AND_CENTERS_LIST": "بیچز اور سنٹرز",
+    "SESSION_NUMBER": "سیشن {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "مرکزکی درخواست کامیابی کی گئی",

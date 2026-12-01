@@ -590,7 +590,8 @@
     "VIEW_DETAILS": "तपशील पहा",
     "ONE_TIME_SESSION": "एकवेळचे सत्र",
     "PASSCODE": "पासकोड: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "बॅचेस आणि केंद्रे"
+    "BATCHES_AND_CENTERS_LIST": "बॅचेस आणि केंद्रे",
+    "SESSION_NUMBER": "सत्र {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "केंद्राने यशस्वीरित्या विनंती केली",

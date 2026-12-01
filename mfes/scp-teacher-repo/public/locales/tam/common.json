@@ -590,7 +590,8 @@
     "VIEW_DETAILS": "விவரங்களைக் காண்க",
     "ONE_TIME_SESSION": "ஒரு முறை அமர்வு",
     "PASSCODE": "பாஸ்கோடு: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "பேட்ச்கள் & மையங்கள்"
+    "BATCHES_AND_CENTERS_LIST": "பேட்ச்கள் & மையங்கள்",
+    "SESSION_NUMBER": "அமர்வு {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "மையம் வெற்றிகரமாக கோரப்பட்டது",
