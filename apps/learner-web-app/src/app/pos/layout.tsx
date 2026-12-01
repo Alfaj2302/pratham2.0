@@ -1,7 +1,6 @@
 import 'react-toastify/dist/ReactToastify.css';
 import POSMuiThemeProvider from '@learner/assets/theme/POSMuiThemeProvider';
 import { GlobalProvider } from '@learner/components/Provider/GlobalProvider';
-import GoogleAnalyticsTracker from '@learner/components/GoogleAnalyticsTracker/GoogleAnalyticsTracker';
 
 // Fallback for POS pages that define no metadata of their own. Deliberately sets
 // no canonical: child pages must declare their own, or they would all claim this one.
@@ -37,7 +36,6 @@ export default function RootLayout({
   return (
     <GlobalProvider>
       <POSMuiThemeProvider>
-        <GoogleAnalyticsTracker />
         {children}
       </POSMuiThemeProvider>
     </GlobalProvider>
