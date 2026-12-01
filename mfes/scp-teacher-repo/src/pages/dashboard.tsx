@@ -1364,7 +1364,7 @@ const Dashboard: React.FC<DashboardProps> = () => {
                                       backgroundColor:
                                         theme?.palette?.primary?.main,
                                     },
-                                    minWidth: '84px',
+                                    minWidth: '100px',
                                     height: '2.5rem',
                                     padding: theme.spacing(1),
                                     fontWeight: '500',
