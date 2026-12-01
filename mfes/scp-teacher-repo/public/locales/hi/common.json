@@ -594,7 +594,8 @@
     "VIEW_DETAILS": "विवरण देखें",
     "ONE_TIME_SESSION": "एक बार का सत्र",
     "PASSCODE": "पासकोड: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "बैच और केंद्र"
+    "BATCHES_AND_CENTERS_LIST": "बैच और केंद्र",
+    "SESSION_NUMBER": "सत्र {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "केंद्र सफलतापूर्वक अनुरोधित",

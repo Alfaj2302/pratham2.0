@@ -595,7 +595,8 @@
     "VIEW_DETAILS": "View Details",
     "ONE_TIME_SESSION": "One-time session",
     "PASSCODE": "Passcode: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "Batches & Centers"
+    "BATCHES_AND_CENTERS_LIST": "Batches & Centers",
+    "SESSION_NUMBER": "Session {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "Center requested successfully",

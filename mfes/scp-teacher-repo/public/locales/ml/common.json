@@ -472,7 +472,8 @@
     "VIEW_DETAILS": "വിശദാംശങ്ങൾ കാണുക",
     "ONE_TIME_SESSION": "ഒറ്റത്തവണ സെഷൻ",
     "PASSCODE": "പാസ്കോഡ്: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "ബാച്ചുകളും സെന്ററുകളും"
+    "BATCHES_AND_CENTERS_LIST": "ബാച്ചുകളും സെന്ററുകളും",
+    "SESSION_NUMBER": "സെഷൻ {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "കേന്ദ്രം വിജയകരമായി അഭ്യർത്ഥിച്ചു",
