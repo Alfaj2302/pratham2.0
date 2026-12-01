@@ -13,7 +13,10 @@ import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { useTranslation } from 'next-i18next';
+// react-i18next, not next-i18next: this file is re-exported from the shared-lib
+// barrel, and next-i18next breaks prerendering in App Router apps (learner).
+// next-i18next re-exports this same hook, so Pages Router apps are unaffected.
+import { useTranslation } from 'react-i18next';
 
 export interface NewPaginationProps {
   count: number;
