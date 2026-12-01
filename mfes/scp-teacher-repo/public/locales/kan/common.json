@@ -594,7 +594,8 @@
     "VIEW_DETAILS": "ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ",
     "ONE_TIME_SESSION": "ಒಂದು-ಬಾರಿಯ ಸೆಷನ್",
     "PASSCODE": "ಪಾಸ್‌ಕೋಡ್: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "ಬ್ಯಾಚ್‌ಗಳು ಮತ್ತು ಸೆಂಟರ್‌ಗಳು"
+    "BATCHES_AND_CENTERS_LIST": "ಬ್ಯಾಚ್‌ಗಳು ಮತ್ತು ಸೆಂಟರ್‌ಗಳು",
+    "SESSION_NUMBER": "ಸೆಷನ್ {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "ಕೇಂದ್ರವು ಯಶಸ್ವಿಯಾಗಿ ವಿನಂತಿಸಿದೆ",

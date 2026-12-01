@@ -594,7 +594,8 @@
     "VIEW_DETAILS": "వివరాలు చూడండి",
     "ONE_TIME_SESSION": "ఒక్కసారి సెషన్",
     "PASSCODE": "పాస్‌కోడ్: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "బ్యాచ్‌లు & సెంటర్లు"
+    "BATCHES_AND_CENTERS_LIST": "బ్యాచ్‌లు & సెంటర్లు",
+    "SESSION_NUMBER": "సెషన్ {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "సెంటర్ విజయవంతంగా అభ్యర్థించబడింది",
