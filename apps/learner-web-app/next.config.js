@@ -54,7 +54,8 @@ const nextConfig = {
         ],
       },
       {
-        source: '/((?!_next/static).*)',
+        // og-image sets its own long cache; the blanket no-store would defeat it.
+        source: '/((?!_next/static|api/og-image).*)',
         headers: [
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
         ],
