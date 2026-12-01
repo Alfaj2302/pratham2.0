@@ -17,7 +17,7 @@ import {
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'next-i18next';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import { CommonPagination } from '@shared-lib-v2/lib/Pagination/CommonPagination';
+import NewPagination from '@shared-lib-v2/lib/NewPagination/NewPagination';
 import { IndividualProgressTableProps } from '../../utils/Interface';
 import { EMPLOYEES_PER_PAGE } from '../../utils/app.config';
 import { getUserInitials } from '../../utils/managerDashboardHelpers';
@@ -174,28 +174,23 @@ const IndividualProgressTable: React.FC<IndividualProgressTableProps> = ({
         </Table>
       </TableContainer>
 
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        justifyContent="space-between"
-        alignItems="center"
-        spacing={1}
+      <Box
         sx={{ mt: 2, pt: 1.5, borderTop: `1px solid ${theme.palette.warning['800']}` }}
       >
-        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '13px', mb: 0 }}>
-          {t('SHOWING')} {(currentPage - 1) * EMPLOYEES_PER_PAGE + 1}–
-          {Math.min(currentPage * EMPLOYEES_PER_PAGE, totalEmployees)} {t('OF')} {totalEmployees} {t('EMPLOYEES')}
-        </Typography>
-
-        <CommonPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
+        <NewPagination
+          count={totalPages}
+          page={currentPage}
           onPageChange={onPageChange}
-          firstLabel={t('COMMON.FIRST')}
-          previousLabel={t('COMMON.PREV')}
-          nextLabel={t('COMMON.NEXT')}
-          lastLabel={t('COMMON.LAST')}
+          TotalCount={totalEmployees}
+          rangeLabel={
+            <>
+              {t('SHOWING')} {(currentPage - 1) * EMPLOYEES_PER_PAGE + 1}–
+              {Math.min(currentPage * EMPLOYEES_PER_PAGE, totalEmployees)}{' '}
+              {t('OF')} {totalEmployees} {t('EMPLOYEES')}
+            </>
+          }
         />
-      </Stack>
+      </Box>
     </>
   );
 };
