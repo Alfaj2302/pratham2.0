@@ -10,6 +10,7 @@ import {
 import { CreateEvent } from '@/utils/Interfaces';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
@@ -22,6 +23,7 @@ import {
   MenuItem,
   Select,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -183,8 +185,18 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
       const start = dayjs(editingEvent.startDateTime);
       const end = dayjs(editingEvent.endDateTime);
 
+      // A daily session carries all 7 days in its pattern - show it back as
+      // "no day picked", which is what the user actually chose.
+      const isDailyPattern =
+        editingEvent.recurrencePattern?.frequency === 'daily' ||
+        (editingEvent.recurrencePattern?.daysOfWeek || []).length ===
+          eventDaysLimit;
       let days: string[] = [];
-      if (editingEvent.isRecurring && editingEvent.recurrencePattern) {
+      if (
+        editingEvent.isRecurring &&
+        editingEvent.recurrencePattern &&
+        !isDailyPattern
+      ) {
         const dayNameByIndex: Record<number, string> = {};
         Object.entries(DaysOfWeek).forEach(([name, idx]) => {
           dayNameByIndex[idx] = name;
@@ -552,11 +564,6 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
       !!block.recurEndDate &&
       !block.recurEndDate.isSame(block.date, 'day');
 
-    if (isRecurring && block.selectedWeekDays.length === 0) {
-      showError(t('CENTER_SESSION.WEEKDAY_ERROR'));
-      return null;
-    }
-
     const startDatetime = block.date
       .hour(block.startTime.hour())
       .minute(block.startTime.minute())
@@ -687,13 +694,16 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
                   .minute(block.endTime.minute())
                   .second(0)
                   .toISOString();
+                // No weekday picked = every day of the range. Sent as weekly
+                // over all 7 days: the backend rejects frequency 'daily'
+                // ("not implemented yet").
                 return {
-                  frequency:
-                    daysOfWeekNumeric.length === eventDaysLimit
-                      ? 'daily'
-                      : 'weekly',
+                  frequency: 'weekly',
                   interval: 1,
-                  daysOfWeek: daysOfWeekNumeric,
+                  daysOfWeek:
+                    daysOfWeekNumeric.length === 0
+                      ? Object.values(DaysOfWeek)
+                      : daysOfWeekNumeric,
                   endCondition: { type: 'endDate', value: endConditionValue },
                   recurringStartDate: startDatetime,
                 };
@@ -1281,14 +1291,34 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
 
                 {sessionTypeKey === 'PLANNED_SESSION' && (
                   <Box sx={{ mt: 2 }}>
-                    <Typography
-                      fontSize={'14px'}
-                      color={theme.palette.warning['A200']}
+                    <Box
+                      sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                     >
-                      {t('COMMON.HELD_EVERY_WEEK_ON', {
-                        days: block.selectedWeekDays.join(', '),
-                      })}
-                    </Typography>
+                      <Typography
+                        fontSize={'14px'}
+                        color={theme.palette.warning['A200']}
+                      >
+                        {block.selectedWeekDays.length
+                          ? t('COMMON.HELD_EVERY_WEEK_ON', {
+                              days: block.selectedWeekDays.join(', '),
+                            })
+                          : t('CENTER_SESSION.HELD_DAILY')}
+                      </Typography>
+                      <Tooltip
+                        title={t('CENTER_SESSION.WEEKDAY_SELECTION_INFO')}
+                        arrow
+                        enterTouchDelay={0}
+                        leaveTouchDelay={5000}
+                      >
+                        <InfoOutlinedIcon
+                          fontSize="small"
+                          sx={{
+                            color: theme?.palette?.warning['300'],
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </Tooltip>
+                    </Box>
                     <WeekDays
                       multiselect
                       selectedDays={block.selectedWeekDays.map(

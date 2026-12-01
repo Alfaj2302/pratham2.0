@@ -105,9 +105,9 @@
     "NO_SCHOOLING": "کبھی اسکول نہیں گیا"
   },
   "COMMON": {
-    "SUBMIT_REGISTRATION":"رجسٹریشن جمع کریں",
-    "SUBMIT_POC_REQUEST":"POC درخواست جمع کریں",
-    "REGISTER_ORGANISATION":"تنظیم رجسٹر کریں",
+    "SUBMIT_REGISTRATION": "رجسٹریشن جمع کریں",
+    "SUBMIT_POC_REQUEST": "POC درخواست جمع کریں",
+    "REGISTER_ORGANISATION": "تنظیم رجسٹر کریں",
     "STATUS": {
       "completed": "مکمل",
       "in_progress": "جاری ہے۔",
@@ -119,7 +119,8 @@
     "FETCH_USER": "صارف بازیافت کریں۔",
     "SEARCH_USER_BY_EMAIL_DESCRIPTION": "ای میل کے ذریعے موجودہ صارف کو تلاش کریں اور ان کے لیے کام کرنے والا گاؤں مختص کریں۔",
     "RESET_USER": "یوزر کو دوبارہ ترتیب دیں۔",
-    "CONTINUE": "جاری رکھیں"
+    "CONTINUE": "جاری رکھیں",
+    "SUPPORT_DESK_UNAVAILABLE": "ہم سپورٹ ڈیسک نہیں کھول سکے۔ براہ کرم دوبارہ سائن ان کریں اور دوبارہ کوشش کریں۔"
   },
   "SWITCH_ACCOUNT": {
     "TITLE": "اکاؤنٹ منتخب کریں",
@@ -1207,11 +1208,14 @@
     "Camp to Club": "کیمپ ٹو کلب",
     "camp_to_club_discription": "کیمپ ٹو کلب",
     "Pathways": "پاتھ ویز",
-    "second_chance_program_pathways_discription": "اپنی بارہویں جماعت کی تعلیم مکمل کرنے کے لیے دوسرا موقع حاصل کریں"
+    "second_chance_program_pathways_discription": "اپنی ہائر سیکنڈری تعلیم مکمل کرنے کے لیے تعلیمی وسائل اور مدد حاصل کریں"
   },
   "FROM_WHICH_BOARD_DID_YOU_PASS_CLASS_10": "آپ نے دسویں جماعت کس بورڈ سے پاس کی؟",
   "FROM_WHICH_BOARD_DID_YOU_PASS_CLASS_10_OTHER": "اگر دیگر ہے تو براہ کرم اس بورڈ کا نام بتائیں جس سے آپ نے دسویں جماعت پاس کی",
   "What_DIVISION_/_PERCENTAGE_DID_YOU_GET_IN_CLASS_10": "دسویں جماعت میں آپ کو کون سا درجہ / کتنے فیصد نمبر ملے؟",
   "HAVE_YOU_STUDIED_IN_PRATHAM'S_SECOND_CHANCE_PROGRAM": "کیا آپ نے پرتھم کے سیکنڈ چانس پروگرام میں تعلیم حاصل کی ہے؟",
-  "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "آپ نے دسویں جماعت کس سال میں پاس کی؟"
+  "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "آپ نے دسویں جماعت کس سال میں پاس کی؟",
+  "DASHBOARD": {
+    "ATTENDANCE_SYNC_INFO": "آن لائن (Zoom) سیشن کی حاضری آدھی رات کے بعد خود بخود سنک ہو جاتی ہے۔ ذاتی طور پر (اِن پرسن) سیشن کی حاضری آپ کے نشان لگاتے ہی ظاہر ہو جاتی ہے۔"
+  }
 }

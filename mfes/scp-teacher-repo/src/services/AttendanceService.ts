@@ -256,7 +256,13 @@ const postAttendanceList = async ({
     filters.context = 'cohort';
   }
   try {
-    const response = await post(apiUrl, { limit, page, filters, facets });
+    // drop page when the caller doesn't paginate
+    const response = await post(apiUrl, {
+      limit,
+      ...(page !== undefined && { page }),
+      filters,
+      facets,
+    });
     return response?.data;
   } catch (error) {
     console.error('Error in fetching attendance list', error);
@@ -266,12 +272,20 @@ const postAttendanceList = async ({
 export const attendanceStatusList = async ({
   limit,
   page,
-  filters: { fromDate, toDate, contextId, scope, context },
+  filters: { fromDate, toDate, contextId, scope, userId, context },
 }: AttendanceStatusListProps): Promise<any> => {
   return postAttendanceList({
     limit,
     page,
-    filters: { fromDate, toDate, contextId, scope, context: context ?? 'cohort' },
+    filters: {
+      fromDate,
+      toDate,
+      contextId,
+      scope,
+      // userId accepts a single id or a list (PS-7700)
+      ...(userId !== undefined && { userId }),
+      context: context ?? 'cohort',
+    },
   });
 };
 

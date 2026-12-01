@@ -43,15 +43,24 @@ export const fetchAttendanceDetails = async (
 
   if (nameUserIdArray && selectedDate) {
     const formatSelectedDate = shortDateFormat(new Date(selectedDate));
+    // session list only: ask for the learners on screen, so the page size matches the list (PS-7700)
+    const isSessionList = options?.context === 'event';
+    const userIds = isSessionList
+      ? nameUserIdArray
+          .map((user) => user?.userId)
+          .filter((userId: string) => Boolean(userId))
+      : [];
 
     const attendanceStatusData: AttendanceStatusListProps = {
-      limit: AttendanceAPILimit,
-      page: 0,
+      limit: userIds.length || AttendanceAPILimit,
+      // exact userIds come back in one page, so there is nothing to page through
+      ...(isSessionList ? {} : { page: 0 }),
       filters: {
         fromDate: formatSelectedDate,
         toDate: formatSelectedDate,
         contextId,
         scope: cohortPrivileges.STUDENT,
+        ...(userIds.length > 0 && { userId: userIds }),
         ...(options?.context && { context: options.context }),
       },
     };
