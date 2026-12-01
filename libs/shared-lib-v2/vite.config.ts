@@ -54,6 +54,13 @@ export default defineConfig({
         'xlsx',
         '@mui/material',
         '@mui/icons-material',
+        // Host-app framework modules. next-i18next's ESM build does require('fs'),
+        // which rollup cannot resolve for a browser target.
+        'next-i18next',
+        'react-i18next',
+        'next/image',
+        'next/navigation',
+        'next/router',
       ],
     },
   },
