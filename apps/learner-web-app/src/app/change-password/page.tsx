@@ -51,11 +51,25 @@ const ChangePassword = () => {
       return;
     }
 
+    const networkErrorMessage =
+      'Network is not available. Please check your internet connection and try again.';
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showToastMessage(networkErrorMessage, 'error');
+      return;
+    }
+
     try {
       // The API verifies oldPassword, so there is no login call to check it
       await resetPassword(newPassword, oldPassword, userIdName);
       setResetPasswordSuccessModal(true);
     } catch (error: any) {
+      // No response from the server means the request never reached it
+      // (offline, DNS failure, timeout), so it says nothing about the password.
+      if (!error?.response) {
+        showToastMessage(networkErrorMessage, 'error');
+        return;
+      }
       showToastMessage(
         error?.response?.data?.params?.err ||
           'The old password you entered is incorrect',
