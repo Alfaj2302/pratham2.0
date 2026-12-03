@@ -51,8 +51,9 @@ const ChangePassword = () => {
       return;
     }
 
-    const networkErrorMessage =
-      'Network is not available. Please check your internet connection and try again.';
+    const networkErrorMessage = t(
+      'LEARNER_APP.RESET_PASSWORD_FORM.NETWORK_NOT_AVAILABLE'
+    );
 
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       showToastMessage(networkErrorMessage, 'error');
