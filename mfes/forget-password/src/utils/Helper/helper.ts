@@ -12,7 +12,7 @@ export const MOBILE_NUMBER_LENGTH = 10;
 export const isNumericInput = (value: string) => /^\d+$/.test(value);
 
 export const isValidMobileNumber = (value: string) =>
-  new RegExp(`^\\d{${MOBILE_NUMBER_LENGTH}}$`).test(value);
+  new RegExp(String.raw`^\d{${MOBILE_NUMBER_LENGTH}}$`).test(value);
 
 // Pulls the API's own error message (e.g. "User does not exist") from an axios error.
 export const getApiErrorMessage = (error: unknown, fallback: string) =>
