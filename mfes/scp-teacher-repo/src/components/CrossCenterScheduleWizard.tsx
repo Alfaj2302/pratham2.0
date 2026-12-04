@@ -8,17 +8,22 @@ import {
   getOptionsByCategory,
 } from '@/utils/helper';
 import { CreateEvent } from '@/utils/Interfaces';
+import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import {
   Box,
+  Button,
   Checkbox,
   Chip,
+  Divider,
   FormControl,
   InputLabel,
   MenuItem,
   Select,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
@@ -52,6 +57,40 @@ interface CrossCenterScheduleWizardProps {
   editingEvent?: any;
 }
 
+/** One session's worth of details on step 3. The batch selection, session
+ * type and the curriculum lists stay shared across every block. */
+interface SessionBlock {
+  id: number;
+  mode: string;
+  date: Dayjs | null;
+  recurEndDate: Dayjs | null;
+  selectedWeekDays: string[];
+  startTime: Dayjs | null;
+  endTime: Dayjs | null;
+  courseType: string;
+  subject: string;
+  subTopic: string;
+  meetingLink: string;
+  meetingLinkError: string;
+  meetingPasscode: string;
+}
+
+const createEmptyBlock = (id: number): SessionBlock => ({
+  id,
+  mode: sessionMode.OFFLINE,
+  date: null,
+  recurEndDate: null,
+  selectedWeekDays: [],
+  startTime: null,
+  endTime: null,
+  courseType: '',
+  subject: '',
+  subTopic: '',
+  meetingLink: '',
+  meetingLinkError: '',
+  meetingPasscode: '',
+});
+
 const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
   open,
   onClose,
@@ -76,21 +115,12 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
 
   const [sessionTypeKey, setSessionTypeKey] = useState<string | null>(null);
 
-  const [mode, setMode] = useState<string>(sessionMode.OFFLINE);
-  const [date, setDate] = useState<Dayjs | null>(null);
-  const [recurEndDate, setRecurEndDate] = useState<Dayjs | null>(null);
-  const [selectedWeekDays, setSelectedWeekDays] = useState<string[]>([]);
-  const [startTime, setStartTime] = useState<Dayjs | null>(null);
-  const [endTime, setEndTime] = useState<Dayjs | null>(null);
-  const [courseType, setCourseType] = useState<string>('');
+  const [sessionBlocks, setSessionBlocks] = useState<SessionBlock[]>([
+    createEmptyBlock(0),
+  ]);
   const [courseTypes, setCourseTypes] = useState<string[]>([]);
-  const [subject, setSubject] = useState<string>('');
   const [subjectLists, setSubjectLists] = useState<string[]>([]);
   const [bmgMissing, setBmgMissing] = useState(false);
-  const [subTopic, setSubTopic] = useState('');
-  const [meetingLink, setMeetingLink] = useState('');
-  const [meetingLinkError, setMeetingLinkError] = useState('');
-  const [meetingPasscode, setMeetingPasscode] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
@@ -109,23 +139,31 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
     setSelectAllChecked(false);
     setBatchValidationError('');
     setSessionTypeKey(null);
-    setMode(sessionMode.OFFLINE);
-    setDate(null);
-    setRecurEndDate(null);
-    setSelectedWeekDays([]);
-    setStartTime(null);
-    setEndTime(null);
-    setCourseType('');
+    setSessionBlocks([createEmptyBlock(0)]);
     setCourseTypes([]);
-    setSubject('');
     setSubjectLists([]);
     setBmgMissing(false);
-    setSubTopic('');
-    setMeetingLink('');
-    setMeetingLinkError('');
-    setMeetingPasscode('');
     setSubmitting(false);
     setConflictMessage('');
+  };
+
+  const updateBlock = (id: number, patch: Partial<SessionBlock>) => {
+    setSessionBlocks((prev) =>
+      prev.map((block) => (block.id === id ? { ...block, ...patch } : block))
+    );
+  };
+
+  const handleAddSession = () => {
+    setSessionBlocks((prev) => [
+      ...prev,
+      // Ids are never reused — removing a block in the middle must not hand
+      // its id to the next one added.
+      createEmptyBlock(Math.max(...prev.map((b) => b.id)) + 1),
+    ]);
+  };
+
+  const handleRemoveSession = (id: number) => {
+    setSessionBlocks((prev) => prev.filter((block) => block.id !== id));
   };
 
   useEffect(() => {
@@ -144,34 +182,55 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
       setSessionTypeKey(
         meta.type === sessionType.PLANNED ? 'PLANNED_SESSION' : 'EXTRA_SESSION'
       );
-      setMode(editingEvent.eventType || sessionMode.OFFLINE);
       const start = dayjs(editingEvent.startDateTime);
       const end = dayjs(editingEvent.endDateTime);
-      setDate(start);
-      setStartTime(start);
-      setEndTime(end);
-      setCourseType(meta.courseType || '');
-      setSubject(meta.subject || '');
-      setSubTopic(editingEvent.shortDescription || '');
-      setMeetingLink(editingEvent.meetingDetails?.url || '');
-      setMeetingPasscode(editingEvent.meetingDetails?.password || '');
-      if (editingEvent.isRecurring && editingEvent.recurrencePattern) {
+
+      // A daily session carries all 7 days in its pattern - show it back as
+      // "no day picked", which is what the user actually chose.
+      const isDailyPattern =
+        editingEvent.recurrencePattern?.frequency === 'daily' ||
+        (editingEvent.recurrencePattern?.daysOfWeek || []).length ===
+          eventDaysLimit;
+      let days: string[] = [];
+      if (
+        editingEvent.isRecurring &&
+        editingEvent.recurrencePattern &&
+        !isDailyPattern
+      ) {
         const dayNameByIndex: Record<number, string> = {};
         Object.entries(DaysOfWeek).forEach(([name, idx]) => {
           dayNameByIndex[idx] = name;
         });
-        const days = (editingEvent.recurrencePattern.daysOfWeek || [])
+        days = (editingEvent.recurrencePattern.daysOfWeek || [])
           .map((idx: number) => dayNameByIndex[idx])
           .filter(Boolean);
-        setSelectedWeekDays(days);
       }
-      // The edit icon addresses one occurrence (its own eventRepetitionId),
-      // not the series, so End Date must default to that occurrence's own
-      // day - same as the single-batch flow's "Edit this session" scope -
-      // rather than the series' recurrencePattern.endCondition.value, which
-      // would show the series' last day and make every edit look like it's
-      // about to shrink the whole recurrence down to one day.
-      setRecurEndDate(start);
+
+      // Editing always addresses exactly one existing occurrence, so there
+      // is a single block and no Add/Remove on step 3.
+      setSessionBlocks([
+        {
+          ...createEmptyBlock(0),
+          mode: editingEvent.eventType || sessionMode.OFFLINE,
+          date: start,
+          // The edit icon addresses one occurrence (its own
+          // eventRepetitionId), not the series, so End Date must default to
+          // that occurrence's own day - same as the single-batch flow's
+          // "Edit this session" scope - rather than the series'
+          // recurrencePattern.endCondition.value, which would show the
+          // series' last day and make every edit look like it's about to
+          // shrink the whole recurrence down to one day.
+          recurEndDate: start,
+          selectedWeekDays: days,
+          startTime: start,
+          endTime: end,
+          courseType: meta.courseType || '',
+          subject: meta.subject || '',
+          subTopic: editingEvent.shortDescription || '',
+          meetingLink: editingEvent.meetingDetails?.url || '',
+          meetingPasscode: editingEvent.meetingDetails?.password || '',
+        },
+      ]);
     }
 
     const loadBatches = async () => {
@@ -281,15 +340,17 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
   }, [step]);
 
   // Default End Date to Start Date (matching the real single-batch flow's
-  // implicit default), and keep it from falling behind Start Date if that
-  // changes — the user only needs to touch End Date when they actually want
-  // the Planned session to recur past a single day.
-  useEffect(() => {
-    if (date && (!recurEndDate || recurEndDate.isBefore(date, 'day'))) {
-      setRecurEndDate(date);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date]);
+  // implicit default), and keep it from falling behind Start Date — the user
+  // only needs to touch End Date when they actually want the Planned session
+  // to recur past a single day.
+  const handleBlockDateChange = (block: SessionBlock, value: Dayjs | null) => {
+    const keepEndDate =
+      block.recurEndDate && value && !block.recurEndDate.isBefore(value, 'day');
+    updateBlock(block.id, {
+      date: value,
+      recurEndDate: keepEndDate ? block.recurEndDate : value,
+    });
+  };
 
   const filteredBatches = myBatches.filter((b) => {
     if (!search) return true;
@@ -399,15 +460,14 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
     setStep(2);
   };
 
-  const handleMeetingLinkChange = (value: string) => {
-    setMeetingLink(value);
+  const handleMeetingLinkChange = (blockId: number, value: string) => {
+    let meetingLinkError = '';
     if (!value) {
-      setMeetingLinkError(t('CENTER_SESSION.MEETING_LINK_REQUIRED'));
-    } else if (value.includes('zoom') || value.includes('google')) {
-      setMeetingLinkError('');
-    } else {
-      setMeetingLinkError(t('CENTER_SESSION.ENTER_VALID_MEETING_LINK'));
+      meetingLinkError = t('CENTER_SESSION.MEETING_LINK_REQUIRED');
+    } else if (!value.includes('zoom') && !value.includes('google')) {
+      meetingLinkError = t('CENTER_SESSION.ENTER_VALID_MEETING_LINK');
     }
+    updateBlock(blockId, { meetingLink: value, meetingLinkError });
   };
 
   // Returns the ids of whichever selected batches already have an
@@ -467,24 +527,31 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
   // enabled once a type is picked, and clicking it validates with a specific
   // toast per missing/invalid field — rather than silently disabling the
   // button, which gives no indication of what's still needed.
-  const handleSubmit = async () => {
+  // Every block is validated before anything is created, so a bad second
+  // session can't leave a half-scheduled first one behind.
+  const validateBlock = (block: SessionBlock, index: number) => {
     const isPlannedType = sessionTypeKey === 'PLANNED_SESSION';
+    // Only worth naming the session when there's more than one of them.
+    const prefix =
+      sessionBlocks.length > 1
+        ? `${t('CENTER_SESSION.SESSION_NUMBER', { number: index + 1 })}: `
+        : '';
     const showError = (message: string) => {
-      showToastMessage(message, 'error');
+      showToastMessage(`${prefix}${message}`, 'error');
     };
 
-    if (mode === sessionMode.ONLINE && !meetingLink) {
+    if (block.mode === sessionMode.ONLINE && !block.meetingLink) {
       showError(t('CENTER_SESSION.MEETING_URL_ERROR'));
-      return;
+      return null;
     }
 
-    if (!date || !startTime || !endTime) {
+    if (!block.date || !block.startTime || !block.endTime) {
       showError(
         isPlannedType
           ? t('CENTER_SESSION.PLANNED_SESSION_DATE_TIME_REQUIRED_ERROR')
           : t('CENTER_SESSION.EXTRA_SESSION_DATE_TIME_REQUIRED_ERROR')
       );
-      return;
+      return null;
     }
 
     // A Planned session only actually recurs when its End Date is set to a
@@ -493,69 +560,45 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
     // single Planned occurrence, same as an Extra session, and doesn't
     // require picking any weekday.
     const isRecurring =
-      isPlannedType && !!recurEndDate && !recurEndDate.isSame(date, 'day');
+      isPlannedType &&
+      !!block.recurEndDate &&
+      !block.recurEndDate.isSame(block.date, 'day');
 
-    if (isRecurring && selectedWeekDays.length === 0) {
-      showError(t('CENTER_SESSION.WEEKDAY_ERROR'));
-      return;
-    }
-
-    const startDatetime = date
-      .hour(startTime.hour())
-      .minute(startTime.minute())
+    const startDatetime = block.date
+      .hour(block.startTime.hour())
+      .minute(block.startTime.minute())
       .second(0)
       .toISOString();
-    const endDatetime = date
-      .hour(endTime.hour())
-      .minute(endTime.minute())
+    const endDatetime = block.date
+      .hour(block.endTime.hour())
+      .minute(block.endTime.minute())
       .second(0)
       .toISOString();
 
     if (new Date(startDatetime).getTime() < Date.now()) {
       showError(t('CENTER_SESSION.SESSION_START_TIME_IN_PAST_ERROR'));
-      return;
+      return null;
     }
     if (new Date(endDatetime).getTime() <= new Date(startDatetime).getTime()) {
       showError(t('CENTER_SESSION.END_TIME_ERROR'));
-      return;
+      return null;
+    }
+
+    return { block, index, startDatetime, endDatetime, isRecurring };
+  };
+
+  const handleSubmit = async () => {
+    const validatedBlocks: NonNullable<ReturnType<typeof validateBlock>>[] = [];
+    let blockIndex = 0;
+    for (const block of sessionBlocks) {
+      const validated = validateBlock(block, blockIndex++);
+      if (!validated) return;
+      validatedBlocks.push(validated);
     }
 
     setSubmitting(true);
     try {
       const batchIds = Array.from(selectedBatchIds);
-
-      const conflictingBatchIds = await findConflictingBatchIds(
-        batchIds,
-        startDatetime,
-        endDatetime
-      );
-      if (conflictingBatchIds.length > 0) {
-        // Selected batches always come from `myBatches`, so every conflicting
-        // id here is expected to resolve — the id itself is a last-resort
-        // fallback in case that ever isn't true.
-        const conflictingBatchLabels = conflictingBatchIds
-          .map((id) => {
-            const b = myBatches.find((batch) => batch.batchId === id);
-            return b ? `${b.batchName} (${b.centerName})` : id;
-          })
-          .join(', ');
-        setConflictMessage(
-          t('CENTER_SESSION.CROSS_CENTER_SLOT_CONFLICT_MSG', {
-            batches: conflictingBatchLabels,
-          })
-        );
-        setConflictModalOpen(true);
-        const decision = await new Promise<'yes' | 'no'>((resolve) => {
-          conflictDecisionResolver.current = resolve;
-        });
-        setConflictModalOpen(false);
-        conflictDecisionResolver.current = null;
-        if (decision === 'no') {
-          setSubmitting(false);
-          return;
-        }
-      }
-
       const userId =
         typeof window !== 'undefined'
           ? localStorage.getItem('userId') || ''
@@ -564,164 +607,229 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
         typeof window !== 'undefined'
           ? localStorage.getItem('userName') || ''
           : '';
-
-      const title =
-        sessionTypeKey === 'PLANNED_SESSION'
-          ? mode === sessionMode.ONLINE
-            ? t('CENTER_SESSION.RECURRING_ONLINE')
-            : t('CENTER_SESSION.RECURRING_OFFLINE')
-          : mode === sessionMode.ONLINE
-          ? t('CENTER_SESSION.EXTRA_ONLINE')
-          : t('CENTER_SESSION.EXTRA_OFFLINE');
-
       const batchNames = batchIds
         .map((id) => myBatches.find((b) => b.batchId === id)?.batchName)
         .filter(Boolean)
         .join(', ');
 
-      const metaData = {
-        category: title,
-        courseType,
-        subject,
-        teacherName: userName,
-        cohortIds: batchIds,
-        cycleId: '',
-        tenantId: '',
-        type:
-          sessionTypeKey === 'PLANNED_SESSION'
-            ? sessionType.PLANNED
-            : sessionType.EXTRA,
-      };
+      const createdBlockIds: number[] = [];
+      let failedCount = 0;
 
-      const recurrencePattern =
-        isRecurring && recurEndDate
-          ? (() => {
-              const daysOfWeekNumeric = selectedWeekDays.map(
-                (day) => DaysOfWeek[day as keyof typeof DaysOfWeek]
-              );
-              const endConditionValue = recurEndDate
-                .hour(endTime.hour())
-                .minute(endTime.minute())
-                .second(0)
-                .toISOString();
-              return {
-                frequency:
-                  daysOfWeekNumeric.length === eventDaysLimit
-                    ? 'daily'
-                    : 'weekly',
-                interval: 1,
-                daysOfWeek: daysOfWeekNumeric,
-                endCondition: { type: 'endDate', value: endConditionValue },
-                recurringStartDate: startDatetime,
-              };
-            })()
-          : undefined;
-
-      const onlineMeetingFields =
-        mode === sessionMode.ONLINE
-          ? {
-              onlineProvider: meetingLink.includes('zoom')
-                ? t('CENTER_SESSION.ZOOM')
-                : t('CENTER_SESSION.GOOGLEMEET'),
-              isMeetingNew: false,
-              meetingDetails: {
-                url: meetingLink,
-                password: meetingPasscode,
-                id: '',
-              },
-            }
-          : null;
-
-      if (editingEvent) {
-        const apiBody: any = {
-          updatedBy: userId,
-          // This wizard has no "this and following sessions" scope (unlike
-          // the single-batch flow) - the edit icon always addresses one
-          // occurrence. `isMainEvent: false` tells the backend to patch only
-          // that occurrence; `true` would make it redefine the series, which
-          // is also why `recurrencePattern` is never sent here - doing so
-          // previously collapsed the whole series down to whatever End Date
-          // was showing (e.g. editing just the 14 Oct occurrence silently
-          // deleted the 21/28 Oct occurrences that followed it).
-          isMainEvent: !editingEvent.isRecurring,
-          title,
-          shortDescription: subTopic || '',
-          // No `eventType` here — the backend rejects edits that change it
-          // ("Event type change not supported"), which is also why the mode
-          // toggle is disabled above while editing.
-          status: 'live',
-          startDatetime,
-          endDatetime,
-          metadata: metaData,
-          // Edit sends only `meetingDetails` (provider nested inside): the
-          // top-level `onlineProvider`/`isMeetingNew` pair is create-only and
-          // makes the update API demand an `onlineDetails` object it rejects.
-          ...(mode === sessionMode.ONLINE
-            ? {
-                meetingDetails: {
-                  id: editingEvent?.meetingDetails?.id || '',
-                  onlineProvider:
-                    editingEvent?.meetingDetails?.onlineProvider ||
-                    (meetingLink.includes('zoom')
-                      ? t('CENTER_SESSION.ZOOM')
-                      : t('CENTER_SESSION.GOOGLEMEET')),
-                  password: meetingPasscode || '',
-                  providerGenerated:
-                    editingEvent?.meetingDetails?.providerGenerated || false,
-                  url: meetingLink,
-                },
-              }
-            : {}),
-        };
-
-        const response = await editEvent(editingEvent.eventRepetitionId, apiBody);
-        if (response?.responseCode === 'OK') {
-          showToastMessage(
-            t('CENTER_SESSION.SESSION_EDITED_SUCCESSFULLY'),
-            'success'
-          );
-          onScheduled();
-          onClose();
-        } else {
-          showToastMessage(t('COMMON.SOMETHING_WENT_WRONG'), 'error');
-        }
-        return;
-      }
-
-      const apiBody: CreateEvent = {
-        title,
-        shortDescription: subTopic || '',
-        description: '',
-        eventType: mode,
-        isRestricted: true,
-        autoEnroll: true,
-        location: batchNames,
-        maxAttendees: 0,
-        attendees: [],
-        status: 'live',
-        createdBy: userId,
-        updatedBy: userId,
-        idealTime: idealTimeForSession,
-        isRecurring,
+      for (const {
+        block,
+        index,
         startDatetime,
         endDatetime,
-        registrationStartDate: '',
-        registrationEndDate: '',
-        metaData,
-        ...(recurrencePattern ? { recurrencePattern } : {}),
-        ...(onlineMeetingFields ?? {}),
-      };
-
-      const response = await createEvent(apiBody);
-      if (response?.responseCode === 'OK' || response?.result) {
-        showToastMessage(
-          t('COMMON.SESSION_SCHEDULED_SUCCESSFULLY'),
-          'success'
+        isRecurring,
+      } of validatedBlocks) {
+        const conflictingBatchIds = await findConflictingBatchIds(
+          batchIds,
+          startDatetime,
+          endDatetime
         );
+        if (conflictingBatchIds.length > 0) {
+          // Selected batches always come from `myBatches`, so every conflicting
+          // id here is expected to resolve — the id itself is a last-resort
+          // fallback in case that ever isn't true.
+          const conflictingBatchLabels = conflictingBatchIds
+            .map((id) => {
+              const b = myBatches.find((batch) => batch.batchId === id);
+              return b ? `${b.batchName} (${b.centerName})` : id;
+            })
+            .join(', ');
+          const prefix =
+            validatedBlocks.length > 1
+              ? `${t('CENTER_SESSION.SESSION_NUMBER', { number: index + 1 })}: `
+              : '';
+          setConflictMessage(
+            prefix +
+              t('CENTER_SESSION.CROSS_CENTER_SLOT_CONFLICT_MSG', {
+                batches: conflictingBatchLabels,
+              })
+          );
+          setConflictModalOpen(true);
+          const decision = await new Promise<'yes' | 'no'>((resolve) => {
+            conflictDecisionResolver.current = resolve;
+          });
+          setConflictModalOpen(false);
+          conflictDecisionResolver.current = null;
+          if (decision === 'no') {
+            // Skip just this session; any other session in the batch still
+            // gets scheduled, same as the single-batch flow.
+            continue;
+          }
+        }
+
+        const title =
+          sessionTypeKey === 'PLANNED_SESSION'
+            ? block.mode === sessionMode.ONLINE
+              ? t('CENTER_SESSION.RECURRING_ONLINE')
+              : t('CENTER_SESSION.RECURRING_OFFLINE')
+            : block.mode === sessionMode.ONLINE
+            ? t('CENTER_SESSION.EXTRA_ONLINE')
+            : t('CENTER_SESSION.EXTRA_OFFLINE');
+
+        const metaData = {
+          category: title,
+          courseType: block.courseType,
+          subject: block.subject,
+          teacherName: userName,
+          cohortIds: batchIds,
+          cycleId: '',
+          tenantId: '',
+          type:
+            sessionTypeKey === 'PLANNED_SESSION'
+              ? sessionType.PLANNED
+              : sessionType.EXTRA,
+        };
+
+        const recurrencePattern =
+          isRecurring && block.recurEndDate && block.endTime
+            ? (() => {
+                const daysOfWeekNumeric = block.selectedWeekDays.map(
+                  (day) => DaysOfWeek[day as keyof typeof DaysOfWeek]
+                );
+                const endConditionValue = block.recurEndDate
+                  .hour(block.endTime.hour())
+                  .minute(block.endTime.minute())
+                  .second(0)
+                  .toISOString();
+                // No weekday picked = every day of the range. Sent as weekly
+                // over all 7 days: the backend rejects frequency 'daily'
+                // ("not implemented yet").
+                return {
+                  frequency: 'weekly',
+                  interval: 1,
+                  daysOfWeek:
+                    daysOfWeekNumeric.length === 0
+                      ? Object.values(DaysOfWeek)
+                      : daysOfWeekNumeric,
+                  endCondition: { type: 'endDate', value: endConditionValue },
+                  recurringStartDate: startDatetime,
+                };
+              })()
+            : undefined;
+
+        const onlineMeetingFields =
+          block.mode === sessionMode.ONLINE
+            ? {
+                onlineProvider: block.meetingLink.includes('zoom')
+                  ? t('CENTER_SESSION.ZOOM')
+                  : t('CENTER_SESSION.GOOGLEMEET'),
+                isMeetingNew: false,
+                meetingDetails: {
+                  url: block.meetingLink,
+                  password: block.meetingPasscode,
+                  id: '',
+                },
+              }
+            : null;
+
+        if (editingEvent) {
+          const apiBody: any = {
+            updatedBy: userId,
+            // This wizard has no "this and following sessions" scope (unlike
+            // the single-batch flow) - the edit icon always addresses one
+            // occurrence. `isMainEvent: false` tells the backend to patch only
+            // that occurrence; `true` would make it redefine the series, which
+            // is also why `recurrencePattern` is never sent here - doing so
+            // previously collapsed the whole series down to whatever End Date
+            // was showing (e.g. editing just the 14 Oct occurrence silently
+            // deleted the 21/28 Oct occurrences that followed it).
+            isMainEvent: !editingEvent.isRecurring,
+            title,
+            shortDescription: block.subTopic || '',
+            // No `eventType` here — the backend rejects edits that change it
+            // ("Event type change not supported"), which is also why the mode
+            // toggle is disabled above while editing.
+            status: 'live',
+            startDatetime,
+            endDatetime,
+            metadata: metaData,
+            // Edit sends only `meetingDetails` (provider nested inside): the
+            // top-level `onlineProvider`/`isMeetingNew` pair is create-only and
+            // makes the update API demand an `onlineDetails` object it rejects.
+            ...(block.mode === sessionMode.ONLINE
+              ? {
+                  meetingDetails: {
+                    id: editingEvent?.meetingDetails?.id || '',
+                    onlineProvider:
+                      editingEvent?.meetingDetails?.onlineProvider ||
+                      (block.meetingLink.includes('zoom')
+                        ? t('CENTER_SESSION.ZOOM')
+                        : t('CENTER_SESSION.GOOGLEMEET')),
+                    password: block.meetingPasscode || '',
+                    providerGenerated:
+                      editingEvent?.meetingDetails?.providerGenerated || false,
+                    url: block.meetingLink,
+                  },
+                }
+              : {}),
+          };
+
+          const response = await editEvent(
+            editingEvent.eventRepetitionId,
+            apiBody
+          );
+          if (response?.responseCode === 'OK') {
+            showToastMessage(
+              t('CENTER_SESSION.SESSION_EDITED_SUCCESSFULLY'),
+              'success'
+            );
+            onScheduled();
+            onClose();
+          } else {
+            showToastMessage(t('COMMON.SOMETHING_WENT_WRONG'), 'error');
+          }
+          return;
+        }
+
+        const apiBody: CreateEvent = {
+          title,
+          shortDescription: block.subTopic || '',
+          description: '',
+          eventType: block.mode,
+          isRestricted: true,
+          autoEnroll: true,
+          location: batchNames,
+          maxAttendees: 0,
+          attendees: [],
+          status: 'live',
+          createdBy: userId,
+          updatedBy: userId,
+          idealTime: idealTimeForSession,
+          isRecurring,
+          startDatetime,
+          endDatetime,
+          registrationStartDate: '',
+          registrationEndDate: '',
+          metaData,
+          ...(recurrencePattern ? { recurrencePattern } : {}),
+          ...(onlineMeetingFields ?? {}),
+        };
+
+        const response = await createEvent(apiBody);
+        if (response?.responseCode === 'OK' || response?.result) {
+          createdBlockIds.push(block.id);
+        } else {
+          failedCount++;
+        }
+      }
+
+      if (createdBlockIds.length > 0) {
+        showToastMessage(t('COMMON.SESSION_SCHEDULED_SUCCESSFULLY'), 'success');
         onScheduled();
-        onClose();
-      } else {
+      }
+      if (failedCount > 0) {
         showToastMessage(t('COMMON.SOMETHING_WENT_WRONG'), 'error');
+        // Keep the popup open so the failed session's details aren't lost,
+        // but drop the ones already created — otherwise retrying would
+        // schedule them a second time.
+        setSessionBlocks((prev) =>
+          prev.filter((b) => !createdBlockIds.includes(b.id))
+        );
+      } else if (createdBlockIds.length > 0) {
+        onClose();
       }
     } catch (error) {
       console.error('Error scheduling cross-center session', error);
@@ -1011,183 +1119,285 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
               </Box>
             )}
 
-            <SessionMode
-              mode={mode}
-              handleSessionModeChange={(e) => setMode(e.target.value)}
-              sessions={{
-                tile: t('CENTER_SESSION.MODE_OF_SESSION'),
-                mode1: t('CENTER_SESSION.ONLINE'),
-                mode2: t('CENTER_SESSION.OFFLINE'),
-              }}
-              cohortType={CenterType.UNKNOWN}
-              // The backend rejects an edit that changes eventType ("Event
-              // type change not supported") — the existing single-batch edit
-              // flow (PlannedSession.tsx) disables this the same way.
-              disabled={!!editingEvent}
-            />
-
-            {mode === sessionMode.ONLINE && (
-              <>
-                <Box sx={{ mt: 2 }}>
-                  <TextField
-                    fullWidth
-                    label={t('CENTER_SESSION.MEETING_LINK')}
-                    value={meetingLink}
-                    onChange={(e) => handleMeetingLinkChange(e.target.value)}
-                    error={!!meetingLinkError}
-                    helperText={meetingLinkError}
-                    required
-                  />
-                </Box>
-                <Box sx={{ mt: 2 }}>
-                  <TextField
-                    fullWidth
-                    label={t('CENTER_SESSION.MEETING_PASSCODE')}
-                    value={meetingPasscode}
-                    onChange={(e) => setMeetingPasscode(e.target.value)}
-                  />
-                </Box>
-              </>
-            )}
-
-            {!bmgMissing && (
-              <Box sx={{ mt: 2 }}>
-                <FormControl fullWidth>
-                  <InputLabel id="cross-center-course-type-label">
-                    {t('CENTER_SESSION.COURSE_TYPE')}
-                  </InputLabel>
-                  <Select
-                    labelId="cross-center-course-type-label"
-                    label={t('CENTER_SESSION.COURSE_TYPE')}
-                    value={courseType}
-                    onChange={(e) => setCourseType(e.target.value as string)}
+            {sessionBlocks.map((block, index) => (
+              <Box key={block.id}>
+                {sessionBlocks.length > 1 && (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      mt: index === 0 ? 0 : 2,
+                    }}
                   >
-                    {courseTypes.map((ct) => (
-                      <MenuItem key={ct} value={ct}>
-                        {ct}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Box>
-            )}
+                    <Typography fontSize={'14px'} fontWeight={600}>
+                      {t('CENTER_SESSION.SESSION_NUMBER', {
+                        number: index + 1,
+                      })}
+                    </Typography>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        gap: '5px',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => handleRemoveSession(block.id)}
+                    >
+                      <Box
+                        sx={{
+                          fontSize: '14px',
+                          color: theme?.palette?.secondary.main,
+                          fontWeight: '500',
+                        }}
+                      >
+                        {t('CENTER_SESSION.REMOVE_THIS_SESSION')}
+                      </Box>
+                      <DeleteOutlineIcon
+                        sx={{
+                          fontSize: '18px',
+                          color: theme?.palette?.error.main,
+                        }}
+                      />
+                    </Box>
+                  </Box>
+                )}
 
-            {!bmgMissing && (
-              <Box sx={{ mt: 2 }}>
-                <FormControl fullWidth>
-                  <InputLabel id="cross-center-subject-label">
-                    {sessionTypeKey === 'PLANNED_SESSION'
-                      ? t('CENTER_SESSION.SUBJECT')
-                      : t('CENTER_SESSION.SUBJECT_OPTIONAL')}
-                  </InputLabel>
-                  <Select
-                    labelId="cross-center-subject-label"
+                <SessionMode
+                  mode={block.mode}
+                  handleSessionModeChange={(e) =>
+                    updateBlock(block.id, { mode: e.target.value })
+                  }
+                  sessions={{
+                    tile: t('CENTER_SESSION.MODE_OF_SESSION'),
+                    mode1: t('CENTER_SESSION.ONLINE'),
+                    mode2: t('CENTER_SESSION.OFFLINE'),
+                  }}
+                  cohortType={CenterType.UNKNOWN}
+                  // The backend rejects an edit that changes eventType ("Event
+                  // type change not supported") — the existing single-batch edit
+                  // flow (PlannedSession.tsx) disables this the same way.
+                  disabled={!!editingEvent}
+                />
+
+                {block.mode === sessionMode.ONLINE && (
+                  <>
+                    <Box sx={{ mt: 2 }}>
+                      <TextField
+                        fullWidth
+                        label={t('CENTER_SESSION.MEETING_LINK')}
+                        value={block.meetingLink}
+                        onChange={(e) =>
+                          handleMeetingLinkChange(block.id, e.target.value)
+                        }
+                        error={!!block.meetingLinkError}
+                        helperText={block.meetingLinkError}
+                        required
+                      />
+                    </Box>
+                    <Box sx={{ mt: 2 }}>
+                      <TextField
+                        fullWidth
+                        label={t('CENTER_SESSION.MEETING_PASSCODE')}
+                        value={block.meetingPasscode}
+                        onChange={(e) =>
+                          updateBlock(block.id, {
+                            meetingPasscode: e.target.value,
+                          })
+                        }
+                      />
+                    </Box>
+                  </>
+                )}
+
+                {!bmgMissing && (
+                  <Box sx={{ mt: 2 }}>
+                    <FormControl fullWidth>
+                      <InputLabel id={`cross-center-course-type-${block.id}`}>
+                        {t('CENTER_SESSION.COURSE_TYPE')}
+                      </InputLabel>
+                      <Select
+                        labelId={`cross-center-course-type-${block.id}`}
+                        label={t('CENTER_SESSION.COURSE_TYPE')}
+                        value={block.courseType}
+                        onChange={(e) =>
+                          updateBlock(block.id, {
+                            courseType: e.target.value as string,
+                          })
+                        }
+                      >
+                        {courseTypes.map((ct) => (
+                          <MenuItem key={ct} value={ct}>
+                            {ct}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Box>
+                )}
+
+                {!bmgMissing && (
+                  <Box sx={{ mt: 2 }}>
+                    <FormControl fullWidth>
+                      <InputLabel id={`cross-center-subject-${block.id}`}>
+                        {sessionTypeKey === 'PLANNED_SESSION'
+                          ? t('CENTER_SESSION.SUBJECT')
+                          : t('CENTER_SESSION.SUBJECT_OPTIONAL')}
+                      </InputLabel>
+                      <Select
+                        labelId={`cross-center-subject-${block.id}`}
+                        label={
+                          sessionTypeKey === 'PLANNED_SESSION'
+                            ? t('CENTER_SESSION.SUBJECT')
+                            : t('CENTER_SESSION.SUBJECT_OPTIONAL')
+                        }
+                        value={block.subject}
+                        onChange={(e) =>
+                          updateBlock(block.id, {
+                            subject: e.target.value as string,
+                          })
+                        }
+                      >
+                        {subjectLists.length === 0 ? (
+                          <MenuItem value="" disabled>
+                            {t('CENTER_SESSION.SELECT_SUBJECT_PLACEHOLDER')}
+                          </MenuItem>
+                        ) : (
+                          subjectLists.map((s) => (
+                            <MenuItem key={s} value={s}>
+                              {s}
+                            </MenuItem>
+                          ))
+                        )}
+                      </Select>
+                    </FormControl>
+                  </Box>
+                )}
+
+                <Box sx={{ mt: 2 }}>
+                  <TextField
+                    fullWidth
                     label={
                       sessionTypeKey === 'PLANNED_SESSION'
-                        ? t('CENTER_SESSION.SUBJECT')
-                        : t('CENTER_SESSION.SUBJECT_OPTIONAL')
+                        ? t('CENTER_SESSION.SESSION_TITLE_OPTIONAL')
+                        : t('CENTER_SESSION.SESSION_TITLE')
                     }
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value as string)}
-                  >
-                    {subjectLists.length === 0 ? (
-                      <MenuItem value="" disabled>
-                        {t('CENTER_SESSION.SELECT_SUBJECT_PLACEHOLDER')}
-                      </MenuItem>
-                    ) : (
-                      subjectLists.map((s) => (
-                        <MenuItem key={s} value={s}>
-                          {s}
-                        </MenuItem>
-                      ))
-                    )}
-                  </Select>
-                </FormControl>
-              </Box>
-            )}
-
-            <Box sx={{ mt: 2 }}>
-              <TextField
-                fullWidth
-                label={
-                  sessionTypeKey === 'PLANNED_SESSION'
-                    ? t('CENTER_SESSION.SESSION_TITLE_OPTIONAL')
-                    : t('CENTER_SESSION.SESSION_TITLE')
-                }
-                value={subTopic}
-                onChange={(e) => setSubTopic(e.target.value)}
-              />
-            </Box>
-
-            {sessionTypeKey === 'PLANNED_SESSION' && (
-              <Box sx={{ mt: 2 }}>
-                <Typography
-                  fontSize={'14px'}
-                  color={theme.palette.warning['A200']}
-                >
-                  {t('COMMON.HELD_EVERY_WEEK_ON', {
-                    days: selectedWeekDays.join(', '),
-                  })}
-                </Typography>
-                <WeekDays
-                  multiselect
-                  selectedDays={selectedWeekDays.map(
-                    (day) => DaysOfWeek[day as keyof typeof DaysOfWeek]
-                  )}
-                  onSelectionChange={(newSelectedDays) =>
-                    setSelectedWeekDays(newSelectedDays)
-                  }
-                />
-              </Box>
-            )}
-
-            <Box sx={{ mt: 2 }}>
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                {sessionTypeKey !== 'PLANNED_SESSION' && (
-                  <MobileDatePicker
-                    label={t('COMMON.DATE')}
-                    value={date}
-                    onChange={(newValue) => setDate(newValue)}
-                    format="DD MMM, YYYY"
-                    sx={{ width: '100%', mb: 2 }}
-                  />
-                )}
-                <Box sx={{ display: 'flex', gap: '12px', mb: 2 }}>
-                  <DesktopTimePicker
-                    label={t('CENTER_SESSION.START_TIME')}
-                    value={startTime}
-                    onChange={(newValue) => setStartTime(newValue)}
-                    sx={{ width: '100%' }}
-                    slotProps={{ textField: { placeholder: 'HH:MM AM/PM' } }}
-                  />
-                  <DesktopTimePicker
-                    label={t('CENTER_SESSION.END_TIME')}
-                    value={endTime}
-                    onChange={(newValue) => setEndTime(newValue)}
-                    sx={{ width: '100%' }}
-                    slotProps={{ textField: { placeholder: 'HH:MM AM/PM' } }}
+                    value={block.subTopic}
+                    onChange={(e) =>
+                      updateBlock(block.id, { subTopic: e.target.value })
+                    }
                   />
                 </Box>
+
                 {sessionTypeKey === 'PLANNED_SESSION' && (
-                  <Box sx={{ display: 'flex', gap: '12px', mb: 2 }}>
-                    <MobileDatePicker
-                      label={t('CENTER_SESSION.START_DATE')}
-                      value={date}
-                      onChange={(newValue) => setDate(newValue)}
-                      format="DD MMM, YYYY"
-                      sx={{ width: '100%' }}
-                    />
-                    <MobileDatePicker
-                      label={t('CENTER_SESSION.END_DATE')}
-                      value={recurEndDate}
-                      onChange={(newValue) => setRecurEndDate(newValue)}
-                      format="DD MMM, YYYY"
-                      sx={{ width: '100%' }}
+                  <Box sx={{ mt: 2 }}>
+                    <Box
+                      sx={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <Typography
+                        fontSize={'14px'}
+                        color={theme.palette.warning['A200']}
+                      >
+                        {block.selectedWeekDays.length
+                          ? t('COMMON.HELD_EVERY_WEEK_ON', {
+                              days: block.selectedWeekDays.join(', '),
+                            })
+                          : t('CENTER_SESSION.HELD_DAILY')}
+                      </Typography>
+                      <Tooltip
+                        title={t('CENTER_SESSION.WEEKDAY_SELECTION_INFO')}
+                        arrow
+                        enterTouchDelay={0}
+                        leaveTouchDelay={5000}
+                      >
+                        <InfoOutlinedIcon
+                          fontSize="small"
+                          sx={{
+                            color: theme?.palette?.warning['300'],
+                            cursor: 'pointer',
+                          }}
+                        />
+                      </Tooltip>
+                    </Box>
+                    <WeekDays
+                      multiselect
+                      selectedDays={block.selectedWeekDays.map(
+                        (day) => DaysOfWeek[day as keyof typeof DaysOfWeek]
+                      )}
+                      onSelectionChange={(newSelectedDays) =>
+                        updateBlock(block.id, {
+                          selectedWeekDays: newSelectedDays,
+                        })
+                      }
                     />
                   </Box>
                 )}
-              </LocalizationProvider>
-            </Box>
+
+                <Box sx={{ mt: 2 }}>
+                  <LocalizationProvider dateAdapter={AdapterDayjs}>
+                    {sessionTypeKey !== 'PLANNED_SESSION' && (
+                      <MobileDatePicker
+                        label={t('COMMON.DATE')}
+                        value={block.date}
+                        onChange={(newValue) =>
+                          handleBlockDateChange(block, newValue)
+                        }
+                        format="DD MMM, YYYY"
+                        sx={{ width: '100%', mb: 2 }}
+                      />
+                    )}
+                    <Box sx={{ display: 'flex', gap: '12px', mb: 2 }}>
+                      <DesktopTimePicker
+                        label={t('CENTER_SESSION.START_TIME')}
+                        value={block.startTime}
+                        onChange={(newValue) =>
+                          updateBlock(block.id, { startTime: newValue })
+                        }
+                        sx={{ width: '100%' }}
+                        slotProps={{
+                          textField: { placeholder: 'HH:MM AM/PM' },
+                        }}
+                      />
+                      <DesktopTimePicker
+                        label={t('CENTER_SESSION.END_TIME')}
+                        value={block.endTime}
+                        onChange={(newValue) =>
+                          updateBlock(block.id, { endTime: newValue })
+                        }
+                        sx={{ width: '100%' }}
+                        slotProps={{
+                          textField: { placeholder: 'HH:MM AM/PM' },
+                        }}
+                      />
+                    </Box>
+                    {sessionTypeKey === 'PLANNED_SESSION' && (
+                      <Box sx={{ display: 'flex', gap: '12px', mb: 2 }}>
+                        <MobileDatePicker
+                          label={t('CENTER_SESSION.START_DATE')}
+                          value={block.date}
+                          onChange={(newValue) =>
+                            handleBlockDateChange(block, newValue)
+                          }
+                          format="DD MMM, YYYY"
+                          sx={{ width: '100%' }}
+                        />
+                        <MobileDatePicker
+                          label={t('CENTER_SESSION.END_DATE')}
+                          value={block.recurEndDate}
+                          onChange={(newValue) =>
+                            updateBlock(block.id, { recurEndDate: newValue })
+                          }
+                          format="DD MMM, YYYY"
+                          sx={{ width: '100%' }}
+                        />
+                      </Box>
+                    )}
+                  </LocalizationProvider>
+                </Box>
+
+                {index < sessionBlocks.length - 1 && <Divider />}
+              </Box>
+            ))}
 
             <Box
               sx={{
@@ -1201,6 +1411,33 @@ const CrossCenterScheduleWizard: React.FC<CrossCenterScheduleWizardProps> = ({
             >
               {t('CENTER_SESSION.ONE_LINK_NOTE')}
             </Box>
+
+            {/* Editing addresses one existing occurrence, so no extra
+                sessions can be added onto it — same as the single-batch
+                flow, which hides this button while editing. */}
+            {!editingEvent && (
+              <>
+                <Box sx={{ mt: 2 }}>
+                  <Divider />
+                </Box>
+                <Box mt={2.5}>
+                  <Button
+                    sx={{
+                      border: `1px solid ${theme.palette.error.contrastText}`,
+                      borderRadius: '100px',
+                      height: '40px',
+                      width: '163px',
+                      color: theme.palette.error.contrastText,
+                    }}
+                    className="text-1E"
+                    endIcon={<AddIcon />}
+                    onClick={handleAddSession}
+                  >
+                    {t('CENTER_SESSION.ADD_SESSION')}
+                  </Button>
+                </Box>
+              </>
+            )}
 
             {editingEvent && (
               <Box

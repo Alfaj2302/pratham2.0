@@ -3,6 +3,7 @@
     "YOU": "आप",
     "LANGUAGE": "भाषा",
     "LOADING": "लोड हो रहा है",
+    "SUPPORT_DESK_UNAVAILABLE": "हम सहायता डेस्क नहीं खोल सके। कृपया दोबारा साइन इन करें और फिर से प्रयास करें।",
     "DATE": "तिथि",
     "CONTINUE": "जारी रखें",
     "MARK": "चिह्नित करें",
@@ -221,6 +222,7 @@
     "REMEMBER_ME": "मुझे याद रखें",
     "CONFIRM_PASSWORD": "पासवर्ड की पुष्टि करें",
     "RESET_PASSWORD": "पासवर्ड रीसेट करें",
+    "SET_PASSWORD": "पासवर्ड सेट करें",
     "CREATE_NEW": "एक नया, मजबूत पासवर्ड बनाएं जो आप अन्य वेबसाइटों के लिए उपयोग नहीं करते",
     "NOT_MATCH": "पासवर्ड मेल नहीं खाते",
     "CHARACTERS_LONG": "पासवर्ड कम से कम 8 अंकों का होना चाहिए",
@@ -261,6 +263,7 @@
     "CLASS": "कक्षा",
     "NOT_MARKED": "दर्ज नहीं",
     "FUTURE_DATE_CANT_MARK": "भविष्य की तिथि दर्ज नहीं की जा सकती",
+    "ATTENDANCE_SYNC_INFO": "ऑनलाइन (Zoom) सत्र की उपस्थिति आधी रात के बाद अपने आप सिंक हो जाती है। व्यक्तिगत (इन-पर्सन) सत्र की उपस्थिति आपके दर्ज करते ही दिखाई देती है।",
     "PERCENT_ATTENDANCE": "{{percent_students}}% उपस्थिति",
     "PRESENT_STUDENTS": "({{present_students}}/{{total_students}} उपस्थित)",
     "OVERVIEW": "अवलोकन",
@@ -539,6 +542,8 @@
     "SELECT_SESSION": "कृपया सत्र का प्रकार चुनें",
     "MEETING_LINK_REQUIRED": "कृपया मीटिंग लिंक दर्ज करें!",
     "WEEKDAY_ERROR": "कृपया आवर्ती इवेंट के लिए कम से कम एक सप्ताह का दिन चुनें।",
+    "WEEKDAY_SELECTION_INFO": "यदि आप किसी विशेष दिन सत्र निर्धारित करना चाहते हैं तो दिन चुनें। यदि आप प्रतिदिन सत्र निर्धारित करना चाहते हैं तो कोई दिन न चुनें।",
+    "HELD_DAILY": "प्रतिदिन आयोजित",
     "MULTIDAY_EVENT_ERROR": "आवर्ती इवेंट कई दिनों तक नहीं चल सकते।",
     "EXTRA_SESSION_DATE_TIME_REQUIRED_ERROR": "अतिरिक्त सत्रों के लिए प्रारंभ और समाप्ति समय आवश्यक हैं।",
     "PLANNED_SESSION_DATE_TIME_REQUIRED_ERROR": "नियोजित सत्रों के लिए प्रारंभ और समाप्ति तिथि/समय दोनों आवश्यक हैं।",
@@ -589,7 +594,8 @@
     "VIEW_DETAILS": "विवरण देखें",
     "ONE_TIME_SESSION": "एक बार का सत्र",
     "PASSCODE": "पासकोड: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "बैच और केंद्र"
+    "BATCHES_AND_CENTERS_LIST": "बैच और केंद्र",
+    "SESSION_NUMBER": "सत्र {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "केंद्र सफलतापूर्वक अनुरोधित",

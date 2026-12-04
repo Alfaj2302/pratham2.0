@@ -214,12 +214,14 @@ export interface ScheduleModalProps {
 
 export interface AttendanceStatusListProps {
   limit: number;
-  page: number;
+  page?: number;
   filters: {
     fromDate: string | Date;
     toDate: string | Date;
     contextId: string;
     scope: string;
+    /** single userId or a list of userIds to scope the attendance list to */
+    userId?: string | string[];
     /** 'event' for session-level attendance list, 'cohort' (default) for batch-level */
     context?: 'cohort' | 'event';
   };
@@ -785,6 +787,7 @@ export interface GetUserProjectStatusParams {
 export interface PasswordCreateProps {
   handleResetPassword: (password: string) => void;
   editPassword?: boolean;
+  submitLabel?: string;
 }
 
 export interface AcademicYear {

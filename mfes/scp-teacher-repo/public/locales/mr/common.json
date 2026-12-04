@@ -3,6 +3,7 @@
     "YOU": "तुम्ही",
     "LANGUAGE": "भाषा",
     "LOADING": "लोड होत आहे",
+    "SUPPORT_DESK_UNAVAILABLE": "आम्ही सपोर्ट डेस्क उघडू शकलो नाही. कृपया पुन्हा साइन इन करा आणि पुन्हा प्रयत्न करा.",
     "MARK": "मार्क",
     "MARK_MY_ATTENDANCE": "माझी उपस्थिती चिन्हांकित करा",
     "MARK_CENTER_ATTENDANCE": "केंद्र उपस्थिती चिन्हांकित करा",
@@ -221,6 +222,7 @@
     "REMEMBER_ME": "मला लक्षात ठेवा",
     "CONFIRM_PASSWORD": "पासवर्डची खात्री करा",
     "RESET_PASSWORD": "पासवर्ड रीसेट करा",
+    "SET_PASSWORD": "पासवर्ड सेट करा",
     "CREATE_NEW": "असा नवीन आणि मजबूत पासवर्ड तयार करा जो तुम्ही इतर वेबसाइट्ससाठी वापरत नाही",
     "NOT_MATCH": "पासवर्ड जुळत नाही",
     "CHARACTERS_LONG": "पासवर्ड किमान 8 अक्षराचा असणे आवश्यक आहे",
@@ -261,6 +263,7 @@
     "CLASS": "वर्ग",
     "NOT_MARKED": "चिन्हांकित नाही",
     "FUTURE_DATE_CANT_MARK": "भविष्यातील तारीख चिन्हांकित केली जाऊ शकत नाही",
+    "ATTENDANCE_SYNC_INFO": "ऑनलाइन (Zoom) सत्राची उपस्थिती मध्यरात्रीनंतर आपोआप सिंक होते. प्रत्यक्ष (इन-पर्सन) सत्राची उपस्थिती तुम्ही नोंदवताच दिसते.",
     "PERCENT_ATTENDANCE": "{{percent_students}}% उपस्थिती",
     "PRESENT_STUDENTS": "({{present_students}}/{{total_students}} उपस्थित)",
     "OVERVIEW": "विहंगावलोकन",
@@ -539,6 +542,8 @@
     "SELECT_SESSION": "कृपया सत्राचा प्रकार निवडा",
     "MEETING_LINK_REQUIRED": "कृपया मीटिंग लिंक प्रविष्ट करा!",
     "WEEKDAY_ERROR": "कृपया आवर्ती कार्यक्रमासाठी किमान एक आठवड्याचा दिवस निवडा.",
+    "WEEKDAY_SELECTION_INFO": "तुम्हाला विशिष्ट दिवशी सत्र नियोजित करायचे असल्यास दिवस निवडा. दररोज सत्रे नियोजित करायची असल्यास कोणताही दिवस निवडू नका.",
+    "HELD_DAILY": "दररोज आयोजित",
     "MULTIDAY_EVENT_ERROR": "आवर्ती कार्यक्रम एकापेक्षा अधिक दिवसांवर पसरू शकत नाहीत.",
     "EXTRA_SESSION_DATE_TIME_REQUIRED_ERROR": "अतिरिक्त सत्रांसाठी सुरुवात आणि समाप्तीचे वेळ आवश्यक आहेत.",
     "PLANNED_SESSION_DATE_TIME_REQUIRED_ERROR": "नियोजित सत्रांसाठी दोन्ही सुरुवात आणि समाप्तीची तारीख/वेळ आवश्यक आहेत.",
@@ -589,7 +594,8 @@
     "VIEW_DETAILS": "तपशील पहा",
     "ONE_TIME_SESSION": "एकवेळचे सत्र",
     "PASSCODE": "पासकोड: {{passcode}}",
-    "BATCHES_AND_CENTERS_LIST": "बॅचेस आणि केंद्रे"
+    "BATCHES_AND_CENTERS_LIST": "बॅचेस आणि केंद्रे",
+    "SESSION_NUMBER": "सत्र {{number}}"
   },
   "MANAGE_USERS": {
     "CENTERS_REQUESTED_SUCCESSFULLY": "केंद्राने यशस्वीरित्या विनंती केली",
