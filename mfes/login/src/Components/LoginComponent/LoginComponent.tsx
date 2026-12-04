@@ -55,12 +55,18 @@ const LoginComponent: React.FC<LoginComponentProps> = ({
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value,
+      [name]:
+        type === 'checkbox'
+          ? checked
+          : name === 'username'
+          ? value.replace(/\s/g, '') // strip spaces copied along with the username
+          : value,
     }));
   };
 
   const handleLogin = () => {
-    if (onLogin) onLogin(formData);
+    if (onLogin)
+      onLogin({ ...formData, username: formData.username.replace(/\s/g, '') });
   };
 
   return (
