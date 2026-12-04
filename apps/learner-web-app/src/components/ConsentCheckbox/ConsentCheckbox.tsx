@@ -6,9 +6,19 @@ import {
 } from '@mui/material';
 import { useTranslation } from '@shared-lib';
 
-// Pathways in Education Consent Form and Privacy Notice, one per age group
-const ADULT_CONSENT_FORM_URL = '/files/pathways_consent_form_above_18.pdf';
-const MINOR_CONSENT_FORM_URL = '/files/pathways_consent_form_below_18.pdf';
+// Pathways in Education Consent Form and Privacy Notice, one per age group and language:
+// /files/pathways_consent_form_{above|below}_18_{language}.pdf
+// Add a language code here once both of its PDFs are in public/files.
+const CONSENT_FORM_LANGUAGES = ['en', 'hi', 'mr'];
+const FALLBACK_CONSENT_FORM_LANGUAGE = 'en';
+
+const getConsentFormUrl = (isMinor: boolean, language: string) => {
+  const pdfLanguage = CONSENT_FORM_LANGUAGES.includes(language)
+    ? language
+    : FALLBACK_CONSENT_FORM_LANGUAGE;
+  const ageGroup = isMinor ? 'below_18' : 'above_18';
+  return `/files/pathways_consent_form_${ageGroup}_${pdfLanguage}.pdf`;
+};
 
 type Props = {
   checked: boolean;
@@ -20,7 +30,8 @@ type Props = {
 // Personal data consent shown below the form, styled like the consent on the
 // registration Create Account step.
 const ConsentCheckbox = ({ checked, onChange, isMinor }: Props) => {
-  const { t } = useTranslation();
+  // language comes from context, so switching it re-renders with the matching PDF
+  const { t, language } = useTranslation();
   const beforeLinkText = t(
     isMinor
       ? 'LEARNER_APP.EDIT_PROFILE.PERSONAL_DATA_CONSENT_MINOR_BEFORE_LINK'
@@ -32,9 +43,7 @@ const ConsentCheckbox = ({ checked, onChange, isMinor }: Props) => {
       ? 'LEARNER_APP.EDIT_PROFILE.PERSONAL_DATA_CONSENT_MINOR_AFTER_LINK'
       : 'LEARNER_APP.EDIT_PROFILE.PERSONAL_DATA_CONSENT_ADULT_AFTER_LINK'
   );
-  const consentFormUrl = isMinor
-    ? MINOR_CONSENT_FORM_URL
-    : ADULT_CONSENT_FORM_URL;
+  const consentFormUrl = getConsentFormUrl(isMinor, language);
 
   return (
     <Box mt={2}>
