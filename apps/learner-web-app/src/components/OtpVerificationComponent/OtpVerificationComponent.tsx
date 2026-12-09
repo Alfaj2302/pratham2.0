@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, TextField, Button, Stack } from '@mui/material';
-import { applyOtpInput, fillOtpFromText, otpBoxInputProps } from '@learner/utils/otpInput';
-import { useOtpAutofill } from '@learner/hooks/useOtpAutofill';
+import { applyOtpInput, fillOtpFromText, otpBoxInputProps } from '@shared-lib-v2/utils/otpInput';
+import { useOtpAutofill } from '@shared-lib-v2/hooks/useOtpAutofill';
 
 const OtpVerificationComponent = ({
   maskedNumber,

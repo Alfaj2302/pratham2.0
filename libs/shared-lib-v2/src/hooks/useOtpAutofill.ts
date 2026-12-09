@@ -15,11 +15,11 @@ import { useEffect, useRef } from 'react';
  */
 export const OTP_RECEIVED_EVENT = 'pratham:otp-received';
 
+// window.ReactNativeWebView exists only inside the app's WebViews that handle
+// messages (LoginScreen, PlpWebViewScreen, ForgotPassword), never in a browser.
 const getNativeBridge = (): { postMessage: (msg: string) => void } | null => {
   if (typeof window === 'undefined') return null;
-  const bridge = (window as any).ReactNativeWebView;
-  if (!bridge || localStorage.getItem('isAndroidApp') !== 'yes') return null;
-  return bridge;
+  return (window as any).ReactNativeWebView ?? null;
 };
 
 const postToApp = (message: Record<string, unknown>) => {

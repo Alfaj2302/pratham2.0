@@ -22,8 +22,8 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from '@shared-lib';
 import MobileVerificationSuccess from '@learner/components/MobileVerificationSuccess/MobileVerificationSuccess';
 import AccountExistsCard from '@learner/components/AccountExistsCard/AccountExistsCard';
-import { applyOtpInput, fillOtpFromText, otpBoxInputProps } from '@learner/utils/otpInput';
-import { useOtpAutofill } from '@learner/hooks/useOtpAutofill';
+import { applyOtpInput, fillOtpFromText, otpBoxInputProps } from '@shared-lib-v2/utils/otpInput';
+import { useOtpAutofill } from '@shared-lib-v2/hooks/useOtpAutofill';
 
 type Step = 'mobile' | 'otp' | 'success' | 'account-exists';
 
