@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useEffect, useState, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useState, useRef } from 'react';
 import {
   Box,
   Container,
@@ -248,6 +248,11 @@ const SSOContent = () => {
 
   const [switchDialogOpen, setSwitchDialogOpen] = useState(false);
   const [userResponse, setUserResponse] = useState<any>(null);
+  // Stable reference: the role dialog resets its step whenever this changes
+  const ssoAllowedTenants = useMemo(
+    () => getSsoAllowedTenants(userResponse?.tenantData),
+    [userResponse]
+  );
 
   const handleSuccessfulLogin = async (
     response: any,
@@ -569,7 +574,7 @@ const SSOContent = () => {
         open={switchDialogOpen}
         onClose={() => setSwitchDialogOpen(false)}
         callbackFunction={callBackSwitchDialog}
-        authResponse={getSsoAllowedTenants(userResponse?.tenantData)}
+        authResponse={ssoAllowedTenants}
         // isLeadRole={true}
       />
       {loading && (
