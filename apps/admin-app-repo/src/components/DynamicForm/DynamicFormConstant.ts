@@ -54,5 +54,9 @@ export const FormContext = {
   placementProperty: {
     context: 'PLACEMENTPROPERTY',
     contextType: 'PLACEMENTPROPERTY'
+  },
+  donor: {
+    context: 'DONOR',
+    contextType: 'DONOR'
   }
 };

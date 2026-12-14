@@ -36,11 +36,16 @@ const CustomFileUpload = ({
     maxSelections = 5,
     allowedFormats = [],
     isEditable = true,
+    // S3 folder the presigned URL is generated for; callers (e.g. the donor
+    // form) can override it via ui:options.uploadFolder.
+    uploadFolder = 'cohort',
   } = options;
 
   const isDisabled = uiSchema?.['ui:disabled'] === true;
 
-  const [fileList, setFileList] = useState(value || []);
+  // Derive the list from the RJSF value so that data prefilled after mount
+  // (e.g. edit forms that load their formData asynchronously) is shown.
+  const fileList: string[] = Array.isArray(value) ? value.filter(Boolean) : [];
   const [hasInitialized, setHasInitialized] = useState(false);
 
   const [uploading, setUploading] = useState(false);
@@ -49,23 +54,22 @@ const CustomFileUpload = ({
 
   useEffect(() => {
     if (!hasInitialized) {
-      if (Array.isArray(value)) {
-        setFileList(value);
-        if (!value || value.length === 0) {
-          // Trigger RJSF to validate if empty
-          onChange(undefined);
-        }
+      if (Array.isArray(value) && value.length === 0) {
+        // Trigger RJSF to validate if empty
+        onChange(undefined);
       }
       setHasInitialized(true);
     }
   }, [value, hasInitialized, onChange]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
+    const input = e.target;
+    const files = Array.from(input.files || []);
     const newFiles: string[] = [];
 
     if (fileList.length + files.length > maxSelections) {
       alert(`You can upload a maximum of ${maxSelections} files.`);
+      input.value = '';
       return;
     }
 
@@ -76,19 +80,22 @@ const CustomFileUpload = ({
         continue;
       }
 
-      // Upload logic placeholder
       const uploadedUrl = await uploadToServer(file);
-      newFiles.push(encodeURI(uploadedUrl));
+      // A failed upload returns '' — never store an empty/invalid URL.
+      if (uploadedUrl) {
+        newFiles.push(encodeURI(uploadedUrl));
+      }
     }
 
+    input.value = '';
+    if (newFiles.length === 0) {
+      return;
+    }
     const updatedList = [...fileList, ...newFiles];
-    setFileList(updatedList);
-    onChange(updatedList.length ? updatedList : undefined);
-    e.target.value = '';
+    onChange(updatedList);
   };
 
   const uploadToServer = async (file: File) => {
-    console.log(file);
     try {
       setUploading(true);
 
@@ -97,8 +104,13 @@ const CustomFileUpload = ({
 
       // Step 1: Get Presigned URL
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_MIDDLEWARE_URL}/user/presigned-url?filename=${fileName}&foldername=cohort&fileType=.${extension}`
+        `${process.env.NEXT_PUBLIC_MIDDLEWARE_URL}/user/presigned-url?filename=${encodeURIComponent(
+          fileName
+        )}&foldername=${encodeURIComponent(
+          uploadFolder
+        )}&fileType=.${extension}`
       );
+      if (!res.ok) throw new Error('Failed to get presigned URL');
       const presignedData = await res.json();
 
       const { url, fields } = presignedData.result;
@@ -133,7 +145,6 @@ const CustomFileUpload = ({
   const removeFile = (index: number) => {
     const updatedList = [...fileList];
     updatedList.splice(index, 1);
-    setFileList(updatedList);
     onChange(updatedList.length ? updatedList : undefined);
   };
 

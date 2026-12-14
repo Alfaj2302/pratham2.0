@@ -50,6 +50,10 @@ export const API_ENDPOINTS = {
   placementPropertyCreate: `${baseurlV2}/prathamservice/v1/placement-property/create`,
   placementPropertyUpdate: `${baseurlV2}/prathamservice/v1/placement-property/update`,
   placementPropertyStatus: `${baseurlV2}/prathamservice/v1/placement-property/status`,
+  donorSearch: `${baseurlV2}/prathamservice/v1/donor/search`,
+  donorCreate: `${baseurlV2}/prathamservice/v1/donor/create`,
+  donorUpdate: `${baseurlV2}/prathamservice/v1/donor/update`,
+  donorStatus: `${baseurlV2}/prathamservice/v1/donor/status`,
 };
 
 export const COURSE_PLANNER_UPLOAD_ENDPOINTS = `${process.env.NEXT_PUBLIC_BASE_URL}/prathamservice/v1/course-planner/upload`;

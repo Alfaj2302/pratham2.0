@@ -233,6 +233,11 @@ export const MENU_CONFIG = {
           link: '/placement-property',
           roles: [Role.CENTRAL_ADMIN],
         },
+        {
+          title: 'SIDEBAR.DONOR_MASTER',
+          link: '/donor-master',
+          roles: [Role.CENTRAL_ADMIN],
+        },
       ],
     },
     certificateIssuance: {

@@ -387,26 +387,31 @@ function generateSchemaAndUISchema(fields) {
               : ['.jpg', '.png', '.jpeg'],
         },
       };
-    } else if (type === 'file' && schemaField?.isMultiSelect === false) {
+    } else if (type === 'file') {
+      // Single-file upload: validation.isMultiSelect is absent/false, so the
+      // value is still stored as an array of uploaded URLs (max 1 by default).
+      schemaField.type = 'array';
       schemaField.items = { type: 'string', format: 'uri' };
       uiSchema[name] = {
         'ui:widget': 'CustomFileUpload',
         'ui:options': {
           isRequired: schemaField?.isRequired,
-          isMultiSelect: schemaField?.isMultiSelect,
-          maxSelections: schemaField?.maxSelection,
-          allowedFormats: [
-            '.jpg',
-            '.png',
-            '.jpeg',
-            '.pdf',
-            '.doc',
-            '.docx',
-            '.xls',
-            '.xlsx',
-            '.ppt',
-            '.pptx',
-          ],
+          isMultiSelect: false,
+          maxSelections: schemaField?.maxSelection || 1,
+          allowedFormats: Array.isArray(validation?.allowedFormats)
+            ? validation.allowedFormats
+            : [
+                '.jpg',
+                '.png',
+                '.jpeg',
+                '.pdf',
+                '.doc',
+                '.docx',
+                '.xls',
+                '.xlsx',
+                '.ppt',
+                '.pptx',
+              ],
         },
       };
     }

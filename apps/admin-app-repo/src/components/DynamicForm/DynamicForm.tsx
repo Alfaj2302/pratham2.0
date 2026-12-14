@@ -20,6 +20,7 @@ import SearchTextFieldWidget from './RJSFWidget/SearchTextFieldWidget';
 import CustomSingleSelectWidget from './RJSFWidget/CustomSingleSelectWidget';
 import CustomRadioWidget from './RJSFWidget/CustomRadioWidget';
 import CustomTextFieldWidget from './RJSFWidget/CustomTextFieldWidget';
+import CustomFileUpload from '@shared-lib-v2/DynamicForm/components/RJSFWidget/CustomFileUpload';
 import {
   calculateAgeFromDate,
   toPascalCase,
@@ -113,6 +114,7 @@ const DynamicForm = forwardRef(({
     CustomSingleSelectWidget,
     CustomRadioWidget,
     CustomTextFieldWidget,
+    CustomFileUpload,
   };
 useImperativeHandle(ref, () => ({
     resetForm: (newFormData) => {
