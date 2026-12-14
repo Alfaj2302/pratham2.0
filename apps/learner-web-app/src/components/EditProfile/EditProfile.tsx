@@ -68,7 +68,7 @@ interface EditProfileProps {
 }
 
 const EditProfile = ({ completeProfile, enrolledProgram, uponEnrollCompletion }: EditProfileProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const searchParams = useSearchParams();
   const directEnroll = searchParams.get('directEnroll');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -586,7 +586,7 @@ const EditProfile = ({ completeProfile, enrolledProgram, uponEnrollCompletion }:
     else {
       setLoading(false);
     }
-  }, [isVolunteerOnboard]);
+  }, [isVolunteerOnboard, language]);
   console.log("addSchema", addSchema);
   console.log("addUiSchema", addUiSchema);
   const enhanceUiSchemaWithGrid = (uiSchema: any): any => {
