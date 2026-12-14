@@ -74,6 +74,22 @@ export const resetPassword = async (
   }
 };
 
+// Set Password for users logged in with a temporary password
+// (User Read API -> userData.temporaryPassword === true).
+// Authenticated via the Bearer token added by the axios interceptor.
+export const setPassword = async (newPassword: string): Promise<any> => {
+  const apiUrl: string = API_ENDPOINTS.setPassword;
+  try {
+    const response = await post(apiUrl, {
+      newPassword: await encryptPassword(newPassword),
+    });
+    return response?.data;
+  } catch (error) {
+    console.error('error in set password', error);
+    throw error;
+  }
+};
+
 export const forgotPasswordAPI = async (
   newPassword: any  , token: any): Promise<any> => {
   const apiUrl: string = API_ENDPOINTS.forgotPassword

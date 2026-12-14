@@ -16,6 +16,7 @@ const API_ENDPOINTS = {
   authLogout: `${baseurl}/account/auth/logout`,
   userAuth: `${baseurl}/user/auth`,
   resetPassword: `${baseurl}/user/reset-password`,
+  setPassword: `${baseurl}/user/set-password`,
   fieldOptionsRead: `${baseurl}/fields/options/read`,
   districtUserCount: `${baseurlV2}/user/v1/district-user-count`,
   cohortSearch: `${baseurl}/cohort/search`,
