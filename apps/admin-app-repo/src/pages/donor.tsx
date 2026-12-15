@@ -256,32 +256,73 @@ const Donor = () => {
   return (
     <>
       <Box display={'flex'} flexDirection={'column'} gap={2}>
-        <DynamicForm
-          schema={MasterDonorSearchSchema}
-          uiSchema={updatedUiSchema}
-          SubmitaFunction={SubmitaFunction}
-          isCallSubmitInHandle={true}
-          prefilledFormData={prefilledFormData || {}}
-          ref={formRef}
-        />
-
-        <Box sx={pageActionBarSx}>
-          <ResetFiltersButton
-            searchStoreKey="donor"
-            formRef={formRef}
-            SubmitaFunction={SubmitaFunction}
-            setPrefilledFormData={setPrefilledFormData}
-            defaultFilter={{}}
-          />
-          <Button
-            variant="outlined"
-            startIcon={<AddIcon />}
-            color="primary"
-            sx={{ textTransform: 'none', fontSize: '14px', width: '200px' }}
-            onClick={handleAddNew}
+        {/* Search + actions: one row from md (900px) up, stacked below it. */}
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            alignItems: { xs: 'stretch', md: 'center' },
+            gap: 2,
+            mt: 2
+          }}
+        >
+          <Box
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              // DynamicForm hardcodes Grid item xs={12} md={4} lg={3} per
+              // field; override so the single search field is full width
+              // below md (900px) and capped at 350px from md up.
+              '& .MuiGrid-item': {
+                flexBasis: '100%',
+                maxWidth: { xs: '100%', md: '350px' },
+                // Drop DynamicForm's mb:-40px / spacing padding and RJSF's
+                // inline marginBottom so the box is exactly the field's
+                // height and centres against the buttons.
+                padding: '0 !important',
+                marginBottom: '0 !important',
+              },
+              // Grid spacing's negative margins and RJSF's inline marginTop.
+              '& .MuiGrid-container': {
+                margin: '0 !important',
+                width: '100% !important',
+              },
+            }}
           >
-            {t('COMMON.ADD_DONOR')}
-          </Button>
+            <DynamicForm
+              schema={MasterDonorSearchSchema}
+              uiSchema={updatedUiSchema}
+              SubmitaFunction={SubmitaFunction}
+              isCallSubmitInHandle={true}
+              prefilledFormData={prefilledFormData || {}}
+              ref={formRef}
+            />
+          </Box>
+
+          <Box
+            sx={{
+              ...pageActionBarSx,
+              mt: 0,
+              flexShrink: 0,
+            }}
+          >
+            <ResetFiltersButton
+              searchStoreKey="donor"
+              formRef={formRef}
+              SubmitaFunction={SubmitaFunction}
+              setPrefilledFormData={setPrefilledFormData}
+              defaultFilter={{}}
+            />
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              color="primary"
+              sx={{ textTransform: 'none', fontSize: '14px', width: '200px' }}
+              onClick={handleAddNew}
+            >
+              {t('COMMON.ADD_DONOR')}
+            </Button>
+          </Box>
         </Box>
 
         {response != null ? (
