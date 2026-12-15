@@ -32,6 +32,11 @@
     "BATCH_STATUS": "Status"
   },
   "MY_TEACHING_CENTER": {
+    "ACTION": "Action",
+    "VIEW": "View",
+    "YOUTH_DETAILS": "Youth Details",
+    "EMAIL": "Email",
+    "LOCATION": "Location",
     "PAGE_TITLE": "My Teaching Center",
     "BATCH_LIST_SUBTITLE": "Batches at your center in your assigned domains and courses",
     "NO_CENTER_ASSIGNED": "No center is assigned to you yet",
@@ -60,6 +65,18 @@
     "LEARNER_LIST": "Learner List",
     "LEARNER_LIST_HELPER": "Update each learner's status and OJT address directly in the table below — OJT address saves automatically when you click away.",
     "LEARNER_NAME": "Learner Name",
+    "ENROLMENT_NO": "Enrolment No.",
+    "FIRST_NAME": "First Name",
+    "MIDDLE_NAME": "Middle Name",
+    "LAST_NAME": "Last Name",
+    "FAMILY_MEMBER_DETAILS": "Family Member Details",
+    "FATHER": "Father",
+    "MOTHER": "Mother",
+    "SPOUSE": "Spouse",
+    "DATE_OF_BIRTH": "Date of Birth",
+    "GENDER": "Gender",
+    "EDUCATIONAL_QUALIFICATION": "Educational Qualification",
+    "MOBILE_NO": "Mobile No",
     "SEARCH_LEARNER": "Search by learner name",
     "LEARNER_STATUS": "Status",
     "ALL_STATUSES": "All Status",
@@ -160,6 +177,9 @@
   "PLACEMENT_DOCUMENT_DETAILS": "Placement Document Details",
   "PLACEMENT_TYPE": "Placement Type",
   "COMMON": {
+    "RESET_ATTENDANCE": "Reset Attendance?",
+    "RESET_ATTENDANCE_CONFIRM_MESSAGE": "Resetting attendance will clear all marked attendance for this day.",
+    "RESET_ATTENDANCE_BUTTON": "Reset Attendance",
     "LANGUAGE": "Language",
     "LOADING": "Loading",
     "MARK": "Mark",
@@ -381,6 +401,9 @@
     "PASSWORD_SAME_AS_OLD": "Password same as old"
   },
   "DASHBOARD": {
+    "ATTENDANCE_CLOSED": "Attendance is closed for this date",
+    "BATCH": "Batch",
+    "TODAY": "Today",
     "DASHBOARD": "Dashboard",
     "L2_INTERESTED_QUEUE": "L2 Interested Queue",
     "BATCHES": "Batches",
@@ -426,6 +449,7 @@
     "SEARCH_MENTOR": "Search mentor"
   },
   "ATTENDANCE": {
+    "ATTENDANCE_RESET_SUCCESSFULLY": "Attendance reset successfully",
     "TOTAL_STUDENTS": "Total: {{count}}",
     "ACTIVE_STUDENTS": "Active: {{count}}",
     "DROPOUT_STUDENTS": "Dropout: {{count}}",

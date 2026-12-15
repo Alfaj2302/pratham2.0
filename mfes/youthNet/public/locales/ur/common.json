@@ -1,5 +1,8 @@
 {
   "COMMON": {
+    "RESET_ATTENDANCE": "حاضری کو دوبارہ ترتیب دیں؟",
+    "RESET_ATTENDANCE_CONFIRM_MESSAGE": "حاضری کو دوبارہ ترتیب دینے سے اس دن کی تمام نشان زد حاضری مٹ جائے گی۔",
+    "RESET_ATTENDANCE_BUTTON": "حاضری کو دوبارہ ترتیب دیں۔",
     "LANGUAGE": "زبان",
     "LOADING": "لوڈ نگ۔",
     "MARK": "نشان",
@@ -248,6 +251,9 @@
     "PASSWORD_SAME_AS_OLD": "پاس ورڈ وہی پرانا ہے۔"
   },
   "DASHBOARD": {
+    "ATTENDANCE_CLOSED": "اس تاریخ کے لیے حاضری بند ہے",
+    "BATCH": "بیچ",
+    "TODAY": "آج",
     "DASHBOARD": "ڈیش بورڈ",
     "WORKSPACE": "کام کی جگہ",
     "DAY_WISE_ATTENDANCE": "دن کے حساب سے حاضری",
@@ -290,6 +296,7 @@
     "RETENTION": "ریٹینشن"
   },
   "ATTENDANCE": {
+    "ATTENDANCE_RESET_SUCCESSFULLY": "حاضری کامیابی سے دوبارہ ترتیب دی گئی۔",
     "TOTAL_STUDENTS": "کل طلباء",
     "ACTIVE_STUDENTS": "فعال طلباء",
     "DROPOUT_STUDENTS": "ڈراپ آؤٹ طلباء",
@@ -1369,6 +1376,23 @@
   "COMPLETED": "مکمل",
   "IN_PROGRESS": "جاری ہے۔",
   "MY_TEACHING_CENTER": {
+    "ACTION": "کارروائی",
+    "VIEW": "دیکھیں",
+    "YOUTH_DETAILS": "نوجوان کی تفصیلات",
+    "EMAIL": "ای میل",
+    "LOCATION": "مقام",
+    "ENROLMENT_NO": "اندراج نمبر",
+    "FIRST_NAME": "پہلا نام",
+    "MIDDLE_NAME": "درمیانی نام",
+    "LAST_NAME": "آخری نام",
+    "FAMILY_MEMBER_DETAILS": "خاندان کے رکن کی تفصیلات",
+    "FATHER": "والد",
+    "MOTHER": "والدہ",
+    "SPOUSE": "شریک حیات",
+    "DATE_OF_BIRTH": "تاریخ پیدائش",
+    "GENDER": "جنس",
+    "EDUCATIONAL_QUALIFICATION": "تعلیمی قابلیت",
+    "MOBILE_NO": "موبائل نمبر",
     "PAGE_TITLE": "میرا تدریسی مرکز",
     "BATCH_LIST_SUBTITLE": "آپ کے تفویض کردہ ڈومینز اور کورسز میں آپ کے مرکز کے بیچ",
     "NO_CENTER_ASSIGNED": "آپ کو ابھی تک کوئی مرکز تفویض نہیں کیا گیا",

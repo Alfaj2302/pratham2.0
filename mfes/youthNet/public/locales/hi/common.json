@@ -1,5 +1,8 @@
 {
   "COMMON": {
+    "RESET_ATTENDANCE": "उपस्थिति रीसेट करें?",
+    "RESET_ATTENDANCE_CONFIRM_MESSAGE": "उपस्थिति रीसेट करने से इस दिन की सभी दर्ज उपस्थिति साफ़ हो जाएगी।",
+    "RESET_ATTENDANCE_BUTTON": "उपस्थिति रीसेट करें",
     "LANGUAGE": "भाषा",
     "LOADING": "लोडिंग",
     "MARK": "मार्क",
@@ -248,6 +251,9 @@
     "PASSWORD_SAME_AS_OLD": "पासवर्ड पुराना पासवर्ड जैसा ही है"
   },
   "DASHBOARD": {
+    "ATTENDANCE_CLOSED": "इस तारीख के लिए उपस्थिति बंद है",
+    "BATCH": "बैच",
+    "TODAY": "आज",
     "DASHBOARD": "डैशबोर्ड",
     "WORKSPACE": "कार्यस्थान",
     "DAY_WISE_ATTENDANCE": "दिन-विशेष उपस्थिति",
@@ -290,6 +296,7 @@
     "RETENTION": "रिटेंशन"
   },
   "ATTENDANCE": {
+    "ATTENDANCE_RESET_SUCCESSFULLY": "उपस्थिति सफलतापूर्वक रीसेट की गई",
     "TOTAL_STUDENTS": "कुल छात्रों की संख्या: {{count}}",
     "ACTIVE_STUDENTS": "सक्रिय शिक्षार्थी: {{count}}",
     "DROPOUT_STUDENTS": "छोड़े हुए छात्र: {{count}}",
@@ -1351,6 +1358,23 @@
   "COMPLETED": "पूर्ण हुआ",
   "IN_PROGRESS": "प्रगति पर है",
   "MY_TEACHING_CENTER": {
+    "ACTION": "कार्रवाई",
+    "VIEW": "देखें",
+    "YOUTH_DETAILS": "युवा का विवरण",
+    "EMAIL": "ईमेल",
+    "LOCATION": "स्थान",
+    "ENROLMENT_NO": "नामांकन संख्या",
+    "FIRST_NAME": "पहला नाम",
+    "MIDDLE_NAME": "मध्य नाम",
+    "LAST_NAME": "उपनाम",
+    "FAMILY_MEMBER_DETAILS": "परिवार के सदस्य का विवरण",
+    "FATHER": "पिता",
+    "MOTHER": "माता",
+    "SPOUSE": "जीवनसाथी",
+    "DATE_OF_BIRTH": "जन्म तिथि",
+    "GENDER": "लिंग",
+    "EDUCATIONAL_QUALIFICATION": "शैक्षणिक योग्यता",
+    "MOBILE_NO": "मोबाइल नंबर",
     "PAGE_TITLE": "मेरा शिक्षण केंद्र",
     "BATCH_LIST_SUBTITLE": "आपके निर्धारित डोमेन और कोर्स में आपके केंद्र के बैच",
     "NO_CENTER_ASSIGNED": "आपको अभी तक कोई केंद्र नहीं सौंपा गया है",

@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Button, TextField, MenuItem, Tooltip } from '@mui/material';
+import { Box, TextField, MenuItem, Tooltip, IconButton } from '@mui/material';
+import PersonRemoveOutlinedIcon from '@mui/icons-material/PersonRemoveOutlined';
+import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined';
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import { useTranslation } from 'next-i18next';
+import { useRouter } from 'next/router';
 import CommonDataTable from '@shared-lib-v2/lib/Table/CommonDataTable';
 import Loader from '@shared-lib-v2/DynamicForm/components/Loader';
 import { showToastMessage } from '@shared-lib-v2/DynamicForm/components/Toastify';
@@ -10,7 +14,9 @@ import {
   getBatchLearners,
   getLearnerStatus,
   getOjtAddress,
-  getLearnerDisplayName,
+  getLearnerProfile,
+  getLearnerDetails,
+  LearnerProfile,
   updateCohortMemberStatus,
   isMutationSuccess,
 } from '../../services/myTeachingCenter/LearnerListService';
@@ -48,6 +54,7 @@ const LearnerListTable: React.FC<LearnerListTableProps> = ({
   assessmentIds = [],
 }) => {
   const { t } = useTranslation();
+  const router = useRouter();
 
   const [currentPage, setCurrentPage] = useState(0);
   const [searchTerm, setSearchTerm] = useState('');
@@ -89,6 +96,20 @@ const LearnerListTable: React.FC<LearnerListTableProps> = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, assessmentIdsKey]);
+
+  // userId -> user/read data, for dob/gender and other profile fields.
+  const [learnerDetails, setLearnerDetails] = useState<Record<string, any>>({});
+
+  useEffect(() => {
+    const userIds = (rows || []).map((row) => row.userId).filter(Boolean);
+    let cancelled = false;
+    getLearnerDetails(userIds).then((details) => {
+      if (!cancelled) setLearnerDetails(details);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [rows]);
 
   const fetchLearners = async (page: number) => {
     try {
@@ -189,13 +210,115 @@ const LearnerListTable: React.FC<LearnerListTableProps> = ({
     };
   });
 
+  type ProfileTextField = Exclude<keyof LearnerProfile, 'familyMember'>;
+
+  // [profile field, label key, min width, is a name (capitalized)]
+  const textColumn = (
+    field: ProfileTextField,
+    labelKey: string,
+    minWidth: number,
+    isName?: boolean
+  ) => ({
+    key: field,
+    label: t(`MY_TEACHING_CENTER.${labelKey}`),
+    minWidth,
+    render: (row: any) => {
+      const value = getLearnerProfile(row, learnerDetails[row.userId])[field];
+      return isName ? (
+        <Box sx={{ fontWeight: 500, textTransform: 'capitalize' }}>{value}</Box>
+      ) : (
+        value
+      );
+    },
+  });
+
+  // Family member name with the relation in brackets, e.g. "Ramesh (Father)".
+  const familyMemberColumn = {
+    key: 'familyMember',
+    label: t('MY_TEACHING_CENTER.FAMILY_MEMBER_DETAILS'),
+    minWidth: 220,
+    render: (row: any) => {
+      const member = getLearnerProfile(row, learnerDetails[row.userId]).familyMember;
+      if (!member) return '-';
+      return (
+        <Box>
+          <Box component="span" sx={{ fontWeight: 500, textTransform: 'capitalize' }}>
+            {member.name}
+          </Box>{' '}
+          ({t(`MY_TEACHING_CENTER.${member.relationKey}`)})
+        </Box>
+      );
+    },
+  };
+
+  const profileColumns = [
+    textColumn('enrollmentId', 'ENROLMENT_NO', 160),
+    textColumn('firstName', 'FIRST_NAME', 150, true),
+    textColumn('middleName', 'MIDDLE_NAME', 150, true),
+    textColumn('lastName', 'LAST_NAME', 150, true),
+    familyMemberColumn,
+    textColumn('dob', 'DATE_OF_BIRTH', 150),
+    textColumn('gender', 'GENDER', 120),
+    textColumn('education', 'EDUCATIONAL_QUALIFICATION', 230),
+    textColumn('mobile', 'MOBILE_NO', 140),
+  ];
+
   const columns = [
     {
-      key: 'learnerName',
-      label: t('MY_TEACHING_CENTER.LEARNER_NAME'),
-      minWidth: 200,
-      render: (row: any) => <Box sx={{ fontWeight: 500, textTransform: 'capitalize' }}>{getLearnerDisplayName(row)}</Box>,
+      key: 'action',
+      label: t('MY_TEACHING_CENTER.ACTION'),
+      minWidth: 120,
+      render: (row: any) => {
+        const status = getLearnerStatus(row);
+        return (
+          <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+            {status === 'in_training' && (
+              <Tooltip title={t('MY_TEACHING_CENTER.MARK_AS_DROPOUT')} arrow>
+                <IconButton
+                  size="small"
+                  color="error"
+                  aria-label={t('MY_TEACHING_CENTER.MARK_AS_DROPOUT')}
+                  onClick={() => setDropoutModalMembershipId(row.cohortMembershipId)}
+                >
+                  <PersonRemoveOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            {status === 'dropout' && (
+              <Tooltip title={t('MY_TEACHING_CENTER.UNMARK_AS_DROPOUT')} arrow>
+                {/* span keeps the tooltip working while the button is disabled */}
+                <span>
+                  <IconButton
+                    size="small"
+                    color="success"
+                    aria-label={t('MY_TEACHING_CENTER.UNMARK_AS_DROPOUT')}
+                    disabled={unmarking === row.cohortMembershipId}
+                    onClick={() => handleUnmark(row.cohortMembershipId)}
+                  >
+                    <PersonAddAltOutlinedIcon fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            )}
+            <Tooltip title={t('MY_TEACHING_CENTER.VIEW')} arrow>
+              <IconButton
+                size="small"
+                aria-label={t('MY_TEACHING_CENTER.VIEW')}
+                onClick={() =>
+                  router.push({
+                    pathname: `/youth-details/${row.userId}`,
+                    query: { batchId: batchCohortId },
+                  })
+                }
+              >
+                <VisibilityOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        );
+      },
     },
+    ...profileColumns,
     ...assessmentColumns,
     {
       key: 'ojtAddress',
@@ -216,39 +339,6 @@ const LearnerListTable: React.FC<LearnerListTableProps> = ({
       render: (row: any) => {
         const status = getLearnerStatus(row);
         return status ? t(LEARNER_STATUS_LABEL_KEYS[status]) : '-';
-      },
-    },
-    {
-      key: 'dropout',
-      label: t('MY_TEACHING_CENTER.DROPOUT_COLUMN'),
-      minWidth: 200,
-      render: (row: any) => {
-        const status = getLearnerStatus(row);
-        if (status === 'in_training') {
-          return (
-            <Button
-              size="small"
-              variant="outlined"
-              color="error"
-              onClick={() => setDropoutModalMembershipId(row.cohortMembershipId)}
-            >
-              {t('MY_TEACHING_CENTER.MARK_AS_DROPOUT')}
-            </Button>
-          );
-        }
-        if (status === 'dropout') {
-          return (
-            <Button
-              size="small"
-              variant="outlined"
-              disabled={unmarking === row.cohortMembershipId}
-              onClick={() => handleUnmark(row.cohortMembershipId)}
-            >
-              {t('MY_TEACHING_CENTER.UNMARK_AS_DROPOUT')}
-            </Button>
-          );
-        }
-        return '-';
       },
     },
   ];
