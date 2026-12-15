@@ -108,7 +108,7 @@ const AddEditDonorModal: React.FC<AddEditDonorModalProps> = ({
         uiSchema[logo] = {
           ...uiSchema[logo],
           'ui:options': {
-            ...(uiSchema[logo]['ui:options'] ?? {}),
+            ...(uiSchema[logo]['ui:options']),
             uploadFolder: DONOR_UPLOAD_FOLDER,
           },
         };
@@ -149,7 +149,7 @@ const AddEditDonorModal: React.FC<AddEditDonorModalProps> = ({
         }
       }
     };
-    load();
+    void load();
 
     return () => {
       cancelled = true;

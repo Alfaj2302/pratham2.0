@@ -52,6 +52,7 @@ const Donor = () => {
       const resp = await searchDonors(data);
       setResponse({ result: resp?.result });
     } catch (error) {
+      console.error('Error fetching donor list', error);
       showToastMessage(t('COMMON.SOMETHING_WENT_WRONG'), 'error');
       setResponse({ result: { data: [], total: 0 } });
     }
@@ -59,12 +60,14 @@ const Donor = () => {
 
   useEffect(() => {
     if (response?.result?.total !== 0) {
-      searchData(prefilledFormData, 0);
+      void searchData(prefilledFormData, 0);
     }
   }, [pageLimit]);
 
   const debouncedGetList = useCallback(
-    debounce((data) => fetchList(data), 1000),
+    debounce((data) => {
+      void fetchList(data);
+    }, 1000),
     []
   );
 
@@ -102,7 +105,7 @@ const Donor = () => {
   };
 
   const handlePageChange = (newPage: number) => {
-    searchData(prefilledFormData, newPage);
+    void searchData(prefilledFormData, newPage);
   };
 
   const handleRowsPerPageChange = (newRowsPerPage: number) => {
@@ -110,7 +113,7 @@ const Donor = () => {
   };
 
   const refreshList = () => {
-    searchData(prefilledFormData, currentPage);
+    void searchData(prefilledFormData, currentPage);
   };
 
   const handleAddNew = () => {
@@ -148,6 +151,7 @@ const Donor = () => {
       );
       refreshList();
     } catch (error) {
+      console.error('Error updating donor status', error);
       showToastMessage(t('COMMON.SOMETHING_WENT_WRONG'), 'error');
     } finally {
       setIsStatusUpdating(false);
