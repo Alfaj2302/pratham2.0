@@ -320,12 +320,16 @@ const CustomFileUpload = ({
       <Dialog
         open={isPreviewOpen}
         onClose={handleClosePreview}
-        maxWidth="lg"
+        maxWidth="xl"
         fullWidth
         PaperProps={{
           sx: {
-            height: '90vh',
-            maxHeight: '90vh',
+            // Explicit width/maxWidth: some app themes (e.g. admin) cap every
+            // MuiDialog paper at 340px, which overrides the maxWidth prop.
+            width: '90vw',
+            maxWidth: '1200px',
+            height: '70vh',
+            maxHeight: '70vh',
           },
         }}
       >

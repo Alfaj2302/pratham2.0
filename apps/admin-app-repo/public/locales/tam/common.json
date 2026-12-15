@@ -928,5 +928,11 @@
   "MEDICAL INSURACE": "Medical Insurance",
   "MEDICAL ASSISTANCE": "Medical Assistance",
   "PROPERTY SANITISED": "Property Sanitised",
-  "TRANSPORTATION FACILITY": "Transportation Facility"
+  "TRANSPORTATION FACILITY": "Transportation Facility",
+  "DONOR_LOGO": "நன்கொடையாளர் லோகோ",
+  "ENTER_DONOR_NAME": "நன்கொடையாளர் பெயரை உள்ளிடவும்",
+  "ENTER_CERTIFICATE_DONOR_NAME": "சான்றிதழ் நன்கொடையாளர் பெயரை உள்ளிடவும்",
+  "DONOR_NAME": "நன்கொடையாளர் பெயர்",
+  "CERTIFICATE_DONOR_NAME": "சான்றிதழ் நன்கொடையாளர் பெயர்",
+  "DONOR": "நன்கொடையாளர்"
 }

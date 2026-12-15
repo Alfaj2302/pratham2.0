@@ -1337,5 +1337,11 @@
   "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "તમે ધોરણ 10 કયા વર્ષમાં પાસ કર્યું?",
   "DASHBOARD": {
     "ATTENDANCE_SYNC_INFO": "ઑનલાઇન (Zoom) સત્રની હાજરી મધ્યરાત્રિ પછી આપમેળે સિંક થાય છે. રૂબરૂ (ઇન-પર્સન) સત્રની હાજરી તમે નોંધો કે તરત જ દેખાય છે."
-  }
+  },
+  "DONOR_LOGO": "દાતા લોગો",
+  "ENTER_DONOR_NAME": "દાતાનું નામ દાખલ કરો",
+  "ENTER_CERTIFICATE_DONOR_NAME": "પ્રમાણપત્ર દાતાનું નામ દાખલ કરો",
+  "DONOR_NAME": "દાતાનું નામ",
+  "CERTIFICATE_DONOR_NAME": "પ્રમાણપત્ર દાતાનું નામ",
+  "DONOR": "દાતા"
 }

@@ -928,5 +928,11 @@
   "MEDICAL INSURACE": "Medical Insurance",
   "MEDICAL ASSISTANCE": "Medical Assistance",
   "PROPERTY SANITISED": "Property Sanitised",
-  "TRANSPORTATION FACILITY": "Transportation Facility"
+  "TRANSPORTATION FACILITY": "Transportation Facility",
+  "DONOR_LOGO": "ଦାତା ଲୋଗୋ",
+  "ENTER_DONOR_NAME": "ଦାତାଙ୍କ ନାମ ପ୍ରବେଶ କରନ୍ତୁ",
+  "ENTER_CERTIFICATE_DONOR_NAME": "ପ୍ରମାଣପତ୍ର ଦାତାଙ୍କ ନାମ ପ୍ରବେଶ କରନ୍ତୁ",
+  "DONOR_NAME": "ଦାତାଙ୍କ ନାମ",
+  "CERTIFICATE_DONOR_NAME": "ପ୍ରମାଣପତ୍ର ଦାତାଙ୍କ ନାମ",
+  "DONOR": "ଦାତା"
 }

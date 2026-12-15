@@ -1,4 +1,4 @@
-import { patch, post } from './RestClient';
+import { get, patch, post } from './RestClient';
 import { API_ENDPOINTS } from '@/utils/API/APIEndpoints';
 
 export const DonorStatus = {
@@ -33,6 +33,18 @@ export const searchDonors = async (data: DonorSearchParam): Promise<any> => {
   }
 };
 
+export const readDonor = async (donorId: string): Promise<any> => {
+  try {
+    const response = await get(
+      API_ENDPOINTS.donorRead(encodeURIComponent(donorId))
+    );
+    return response?.data;
+  } catch (error) {
+    console.error('Error reading donor', error);
+    throw error;
+  }
+};
+
 export const createDonor = async (data: DonorPayload): Promise<any> => {
   try {
     const response = await post(API_ENDPOINTS.donorCreate, data);
@@ -63,5 +75,26 @@ export const updateDonorStatus = async (data: {
   } catch (error) {
     console.error('Error updating donor status', error);
     throw error;
+  }
+};
+
+/**
+ * The API returns `donorLogo` as a JSON-encoded string array
+ * (e.g. '["https://.../donor/logo.png"]'); normalise it to string[].
+ */
+export const parseDonorLogo = (donorLogo: unknown): string[] => {
+  if (Array.isArray(donorLogo)) {
+    return donorLogo.filter(
+      (url): url is string => typeof url === 'string' && url.length > 0
+    );
+  }
+  if (typeof donorLogo !== 'string' || !donorLogo.trim()) {
+    return [];
+  }
+  try {
+    return parseDonorLogo(JSON.parse(donorLogo));
+  } catch {
+    // Plain URL string rather than JSON
+    return [donorLogo];
   }
 };

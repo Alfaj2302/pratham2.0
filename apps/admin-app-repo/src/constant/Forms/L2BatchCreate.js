@@ -154,6 +154,43 @@ export const L2BatchCreate = {
           dependent: 'skills',
         },
       },
+      // Donor master (prathamservice donor/search); stores the selected
+      // donor's registeredDonorName. Same fieldId as youthNet's L2BatchCreate.ts.
+      registeredDonorName: {
+        type: 'array',
+        title: 'DONOR',
+        coreField: 0,
+        fieldId: '263ed069-de4c-4316-a6cc-8162d94eb002',
+        field_type: 'text',
+        maxSelection: 1,
+        isMultiSelect: true,
+        uniqueItems: true,
+        isRequired: false,
+        api: {
+          url: `${process.env.NEXT_PUBLIC_BASE_URL}/prathamservice/v1/donor/search`,
+          header: {
+            tenantId: '**',
+            Authorization: '**',
+            academicyearid: '**',
+          },
+          method: 'POST',
+          options: {
+            label: 'registeredDonorName',
+            value: 'registeredDonorName',
+            optionObj: 'result.data',
+          },
+          // Only active donors are selectable for a batch.
+          payload: {
+            status: 'active',
+          },
+          callType: 'initial',
+        },
+        items: {
+          type: 'string',
+          enum: ['Select'],
+          enumNames: ['Select'],
+        },
+      },
     },
     required: [
       'name',
@@ -202,6 +239,14 @@ export const L2BatchCreate = {
         hideError: false,
       },
     },
+    registeredDonorName: {
+      'ui:widget': 'AutoCompleteMultiSelectWidget',
+      'ui:options': {
+        multiple: true,
+        uniqueItems: true,
+        hideError: false,
+      },
+    },
     startdate: {
       'ui:widget': 'CustomDateWidget',
       'ui:options': {
@@ -222,6 +267,7 @@ export const L2BatchCreate = {
       'domain',
       'skills',
       'assessments',
+      'registeredDonorName',
       'startdate',
       'enddate',
     ],

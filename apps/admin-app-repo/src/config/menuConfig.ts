@@ -234,8 +234,8 @@ export const MENU_CONFIG = {
           roles: [Role.CENTRAL_ADMIN],
         },
         {
-          title: 'SIDEBAR.DONOR_MASTER',
-          link: '/donor-master',
+          title: 'SIDEBAR.DONOR',
+          link: '/donor',
           roles: [Role.CENTRAL_ADMIN],
         },
       ],

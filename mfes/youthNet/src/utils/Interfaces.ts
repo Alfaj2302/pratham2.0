@@ -416,6 +416,8 @@ export interface MyTeachingCenterBatch {
   endDate?: string;
   // The batch's selected Assessment do_ids (ASSESSMENTS customField).
   assessmentIds: string[];
+  // The batch's selected donor registeredDonorName (DONOR customField).
+  donorNames?: string[];
   learnerCount?: number;
   status?: string;
 }

@@ -283,7 +283,7 @@
     "BATCH": "Batch",
     "MOBILIZER": "Mentor",
     "PLACEMENT_PROPERTY": "Placement Property",
-    "DONOR_MASTER": "Donor Master",
+    "DONOR": "Donor",
     "TRAINER": "Trainer"
   },
   "FACILITATORS": {
@@ -947,5 +947,11 @@
     "WORKING_LOCATION_REQUIRED_AT_LEAST_ONE": "Working location is required. Please select at least one village in all blocks.",
     "MOBILIZER_NAME": "Mentor Name",
     "EDIT_MOBILIZER": "Edit Mobilizer"
-  }
+  },
+  "DONOR_LOGO": "Donor Logo",
+  "ENTER_DONOR_NAME": "Enter Donor Name",
+  "ENTER_CERTIFICATE_DONOR_NAME": "Enter Certificate Donor Name",
+  "DONOR_NAME": "Donor Name",
+  "CERTIFICATE_DONOR_NAME": "Certificate Donor Name",
+  "DONOR": "Donor"
 }

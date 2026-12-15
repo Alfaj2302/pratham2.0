@@ -2,6 +2,7 @@ import { getCohortList as searchCohorts } from '../youthNet/Dashboard/VillageSer
 import {
   BATCH_ASSESSMENTS_FIELD_ID,
   BATCH_DATE_FIELD_IDS,
+  BATCH_DONOR_FIELD_ID,
   BATCH_SKILLS_LABEL,
 } from './myTeachingCenter.config';
 import { MyTeachingCenterBatch } from '../../utils/Interfaces';
@@ -44,13 +45,13 @@ const searchBatchesForPair = async (
 
 // Multi-select selectedValues entries may be plain strings or {value,label}
 // objects (same as TYPE_OF_BATCH below).
-const getAssessmentIds = (row: any): string[] =>
-  (
-    row?.customFields?.find((field: any) => field.fieldId === BATCH_ASSESSMENTS_FIELD_ID)
-      ?.selectedValues || []
-  )
+const getMultiSelectValues = (row: any, fieldId: string): string[] =>
+  (row?.customFields?.find((field: any) => field.fieldId === fieldId)?.selectedValues || [])
     .map((selected: any) => (typeof selected === 'string' ? selected : selected?.value))
     .filter(Boolean);
+
+const getAssessmentIds = (row: any): string[] =>
+  getMultiSelectValues(row, BATCH_ASSESSMENTS_FIELD_ID);
 
 // TYPE_OF_BATCH's selectedValues[0] may be an {value,label} object or a
 // plain string, same as TYPE_OF_CENTER (see getCohortTypeOfCenter below).
@@ -73,6 +74,7 @@ const mapToMyTeachingCenterBatch = (batch: any): MyTeachingCenterBatch => ({
   startDate: getDateField(batch, BATCH_DATE_FIELD_IDS.START_DATE),
   endDate: getDateField(batch, BATCH_DATE_FIELD_IDS.END_DATE),
   assessmentIds: getAssessmentIds(batch),
+  donorNames: getMultiSelectValues(batch, BATCH_DONOR_FIELD_ID),
   status: batch?.status,
 });
 

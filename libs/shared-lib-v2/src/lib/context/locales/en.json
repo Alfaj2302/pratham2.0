@@ -1447,5 +1447,11 @@
   "IN_WHICH_YEAR_DID_YOU_PASS_CLASS_10": "In which year did you pass Class 10?",
   "DASHBOARD": {
     "ATTENDANCE_SYNC_INFO": "Online (Zoom) session attendance syncs automatically after midnight. In-person session attendance appears as soon as you mark it."
-  }
+  },
+  "DONOR_LOGO": "Donor Logo",
+  "ENTER_DONOR_NAME": "Enter Donor Name",
+  "ENTER_CERTIFICATE_DONOR_NAME": "Enter Certificate Donor Name",
+  "DONOR_NAME": "Donor Name",
+  "CERTIFICATE_DONOR_NAME": "Certificate Donor Name",
+  "DONOR": "Donor"
 }

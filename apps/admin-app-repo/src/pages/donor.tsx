@@ -24,6 +24,7 @@ import {
   searchDonors,
   updateDonorStatus,
   DonorStatus,
+  parseDonorLogo,
 } from '@/services/DonorService';
 import {
   pageActionBarSx,
@@ -31,9 +32,9 @@ import {
 } from '@/utils/filterTableActionsForAcademicYear';
 
 const getDonorLogo = (row: any): string | undefined =>
-  Array.isArray(row?.image) ? row.image.find(Boolean) : row?.image || undefined;
+  parseDonorLogo(row?.donorLogo)[0];
 
-const DonorMaster = () => {
+const Donor = () => {
   const { t } = useTranslation();
   const [pageLimit, setPageLimit] = useState<number>(10);
   const [currentPage, setCurrentPage] = useState(0);
@@ -262,7 +263,7 @@ const DonorMaster = () => {
 
         <Box sx={pageActionBarSx}>
           <ResetFiltersButton
-            searchStoreKey="donorMaster"
+            searchStoreKey="donor"
             formRef={formRef}
             SubmitaFunction={SubmitaFunction}
             setPrefilledFormData={setPrefilledFormData}
@@ -348,4 +349,4 @@ export async function getStaticProps({ locale }: any) {
   };
 }
 
-export default DonorMaster;
+export default Donor;

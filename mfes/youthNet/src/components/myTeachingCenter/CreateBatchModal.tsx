@@ -61,6 +61,7 @@ const getEditPrefill = (batch: MyTeachingCenterBatch | null): Record<string, any
   if (batch.startDate) prefill.startdate = batch.startDate;
   if (batch.endDate) prefill.enddate = batch.endDate;
   if (batch.assessmentIds.length) prefill.assessments = batch.assessmentIds;
+  if (batch.donorNames?.length) prefill.registeredDonorName = batch.donorNames;
   return prefill;
 };
 

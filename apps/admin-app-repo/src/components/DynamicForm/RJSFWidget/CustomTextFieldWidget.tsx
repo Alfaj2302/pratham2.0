@@ -2,6 +2,7 @@
 import React from 'react';
 import { TextField } from '@mui/material';
 import { WidgetProps } from '@rjsf/utils';
+import { useTranslation } from 'next-i18next';
 
 const CustomTextFieldWidget = ({
   id,
@@ -18,6 +19,7 @@ const CustomTextFieldWidget = ({
   options = {},
   uiSchema = {},
 }: WidgetProps) => {
+  const { t } = useTranslation();
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const val = event.target.value;
     onChange(val === '' ? undefined : val);
@@ -58,7 +60,8 @@ const CustomTextFieldWidget = ({
       onChange={handleChange}
       onBlur={handleBlur}
       onFocus={handleFocus}
-      placeholder={placeholder}
+      // Placeholders from the form API may be language-constant keys
+      placeholder={placeholder ? t(placeholder) : placeholder}
       error={displayErrors.length > 0}
       helperText={helperText}
       variant="outlined"

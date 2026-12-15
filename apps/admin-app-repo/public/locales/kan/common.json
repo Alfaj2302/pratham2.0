@@ -928,5 +928,11 @@
   "MEDICAL INSURACE": "Medical Insurance",
   "MEDICAL ASSISTANCE": "Medical Assistance",
   "PROPERTY SANITISED": "Property Sanitised",
-  "TRANSPORTATION FACILITY": "Transportation Facility"
+  "TRANSPORTATION FACILITY": "Transportation Facility",
+  "DONOR_LOGO": "ದಾನಿ ಲೋಗೋ",
+  "ENTER_DONOR_NAME": "ದಾನಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+  "ENTER_CERTIFICATE_DONOR_NAME": "ಪ್ರಮಾಣಪತ್ರ ದಾನಿಯ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+  "DONOR_NAME": "ದಾನಿಯ ಹೆಸರು",
+  "CERTIFICATE_DONOR_NAME": "ಪ್ರಮಾಣಪತ್ರ ದಾನಿಯ ಹೆಸರು",
+  "DONOR": "ದಾನಿ"
 }

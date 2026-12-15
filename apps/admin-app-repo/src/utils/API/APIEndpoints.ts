@@ -54,6 +54,8 @@ export const API_ENDPOINTS = {
   donorCreate: `${baseurlV2}/prathamservice/v1/donor/create`,
   donorUpdate: `${baseurlV2}/prathamservice/v1/donor/update`,
   donorStatus: `${baseurlV2}/prathamservice/v1/donor/status`,
+  donorRead: (donorId: string) =>
+    `${baseurlV2}/prathamservice/v1/donor/${donorId}`,
 };
 
 export const COURSE_PLANNER_UPLOAD_ENDPOINTS = `${process.env.NEXT_PUBLIC_BASE_URL}/prathamservice/v1/course-planner/upload`;
