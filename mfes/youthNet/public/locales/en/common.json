@@ -62,6 +62,7 @@
     "BATCH_COMPLETED_CANNOT_UPDATE": "This batch is completed. A completed batch cannot be updated.",
     "DOMAIN_COURSE_NOT_ASSIGNED": "Selected domain/course is not assigned to you",
     "LEARNER_COUNT": "{{count}} Learners",
+    "DONOR": "Donor",
     "LEARNER_LIST": "Learner List",
     "LEARNER_LIST_HELPER": "Update each learner's status and OJT address directly in the table below — OJT address saves automatically when you click away.",
     "LEARNER_NAME": "Learner Name",

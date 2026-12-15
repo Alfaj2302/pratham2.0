@@ -4,6 +4,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import ModeEditOutlineOutlinedIcon from '@mui/icons-material/ModeEditOutlineOutlined';
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
+import VolunteerActivismOutlinedIcon from '@mui/icons-material/VolunteerActivismOutlined';
 import { useTranslation } from 'next-i18next';
 import { MyTeachingCenterBatch } from '../../utils/Interfaces';
 
@@ -22,13 +23,15 @@ const formatBatchDate = (value: string) => {
 };
 
 // Summary card at the top of the Batch Details page — batch name, center ·
-// domain · course, date range, and learner count, with a helper line above
+// domain · course, date range, learner count and donor (when set), with a helper line above
 // the Learner List below it.
 const BatchDetailsHeader: React.FC<BatchDetailsHeaderProps> = ({ batch, onEditBatch }) => {
   const { t } = useTranslation();
   const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
   const dateRange =
     batch.startDate && batch.endDate ? `${formatBatchDate(batch.startDate)} → ${formatBatchDate(batch.endDate)}` : null;
+  // Optional DONOR customField (selected donor's registeredDonorName).
+  const donorName = batch.donorNames?.filter(Boolean).join(', ');
 
   return (
     <Box
@@ -93,6 +96,14 @@ const BatchDetailsHeader: React.FC<BatchDetailsHeaderProps> = ({ batch, onEditBa
             {t('MY_TEACHING_CENTER.LEARNER_COUNT', { count: batch.learnerCount || 0 })}
           </Typography>
         </Box>
+        {donorName && (
+          <Box display="flex" alignItems="center" gap={0.5}>
+            <VolunteerActivismOutlinedIcon fontSize="small" color="action" />
+            <Typography variant="body2" sx={{ mb: 0 }}>
+              {t('MY_TEACHING_CENTER.DONOR')}: {donorName}
+            </Typography>
+          </Box>
+        )}
       </Box>
 
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
